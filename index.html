@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2학년 시간표</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
+<style>
+/* VOICE: 원래 인과영 시간표 뷰어와 같은 모습
+   IDEA: 배경 위에 떠 있는 반투명 흰 카드 한 장
+   PICTURE: 과목마다 고유한 Materialize 연한 색 칸의 시간표
+   COLOUR and TYPE: back.png 배경, 흰 카드, lighten-3 색상 · NanumSquare
+   LAYOUT: 900px 카드, 이름·학점 위, 시간표, 겹강 */
+*{box-sizing:border-box;min-width:0}
+html,body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact;width:100%;min-height:100%;margin:0;overflow-x:hidden}
+body{background:url("back.png") center/cover fixed,url("https://iasa-null.github.io/myClass/back.png") center/cover fixed,#eef1f4;font-family:'NanumSquare','Nanum Gothic',sans-serif;color:rgba(0,0,0,.87);font-size:15px;line-height:1.5}
+a{color:#039be5;text-decoration:none}
+.bold{font-weight:700}.light{font-weight:300}
+h1{font-size:4.2rem;line-height:1.1;margin:2.1rem 0 1.68rem;font-weight:700}
+h2{font-size:3.56rem;line-height:1.1;margin:10px;font-weight:700;display:inline}
+h3{font-size:2.6rem;line-height:1.1;margin:2rem 0 1rem;font-weight:700}
+h4{font-size:2.28rem;line-height:1.1;margin:1.5rem 0 .9rem;font-weight:400}
+h5{font-size:1.4rem;margin:1.2rem 0 .6rem;font-weight:700}
+.page{width:100%;min-height:100vh;display:flex;padding:0;animation:fadein .3s cubic-bezier(0,.7,0,.7)}
+.page>.card{width:900px;max-width:100%;margin:auto;background:#ffffffbb;padding:30px;height:fit-content;backdrop-filter:blur(5px)}
+#vPick>.card{margin:auto}
+#vView>.card,#vEdit>.card{margin:0 auto auto}
+@media screen and (min-width:600px){.page>.card{box-shadow:20px 20px 60px #d9d9d9;border-radius:50px;background:#ffffffee}#vView>.card,#vEdit>.card{margin-top:30px;margin-bottom:30px}}
+@keyframes fadein{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.page{animation:none}}
+.hide{display:none!important}
+/* 입력칸 */
+.field{position:relative;margin:1.5rem 0 1rem}
+.field label{display:block;font-size:.8rem;color:#9e9e9e}
+.field input,.minput{width:100%;background:transparent;border:0;border-bottom:1px solid #9e9e9e;border-radius:0;outline:0;height:3rem;font:inherit;font-size:16px;color:inherit;padding:0;transition:box-shadow .3s}
+.field input:focus,.minput:focus{border-bottom:1px solid #000;box-shadow:0 1px 0 0 #000}
+select.minput{cursor:pointer}
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:2px;height:36px;padding:0 16px;font:inherit;font-size:14px;letter-spacing:.5px;cursor:pointer;background:#ffe38e;color:#a3967c;box-shadow:0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.12),0 1px 5px 0 rgba(0,0,0,.2)}
+.btn:hover{box-shadow:0 3px 3px 0 rgba(0,0,0,.14),0 1px 7px 0 rgba(0,0,0,.12),0 3px 1px -1px rgba(0,0,0,.2)}
+.btn-flat{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:2px;height:36px;padding:0 16px;font:inherit;font-size:14px;background:transparent;color:#343434;cursor:pointer}
+.btn-flat:hover{background:rgba(0,0,0,.1)}
+.btn-flat.red-t{color:#e53935}
+.icon-btn{border:0;background:transparent;border-radius:50%;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;position:relative;top:-8px}
+.icon-btn:hover{background:rgba(0,0,0,.08)}
+.ic{width:24px;height:24px;fill:#000}
+.btn .ic,.btn-flat .ic{width:18px;height:18px;fill:currentColor}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #000;outline-offset:2px}
+/* 스위치 */
+.switch{margin:5px;font-size:.8rem;color:#9e9e9e}
+.switch label{display:inline-flex;align-items:center;cursor:pointer;min-height:28px;user-select:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.lever{position:relative;width:36px;height:14px;background:#a6a6a6;border-radius:15px;margin:0 16px;transition:background .3s}
+.lever:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;left:-5px;top:-3px;background:#f1f1f1;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14),0 1px 5px 0 rgba(0,0,0,.12);transition:left .3s,background .3s}
+.switch input:checked+.lever:after{left:21px;background:#737373}
+.switch input:focus-visible+.lever{outline:2px solid #000;outline-offset:4px}
+/* 상단 */
+.vhead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px}
+.vhead .ttl{display:flex;align-items:baseline;flex-wrap:wrap}
+.vhead h4{display:inline;margin:0 0 0 6px}
+.sws{display:flex;flex-direction:column;margin-left:10px}
+.vhead .right{margin-left:auto}
+/* 표 */
+table{width:100%;border-collapse:collapse;display:table}
+thead{border-bottom:1px solid rgba(0,0,0,.12)}
+th,td{padding:15px 5px;text-align:center;vertical-align:middle;border:0}
+th{font-weight:700}
+tbody tr:nth-child(odd){background:rgba(242,242,242,.5)}
+.tt{margin-top:20px;table-layout:fixed}
+.tt th:first-child{width:12%}
+.tt tbody td{height:65px;padding:13px 10px;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.tt td.c{background:var(--c)}
+.mono .tt td.c,.mono .ov td.c,.mono .pal button{background:#fff!important}
+.tt.paint td.slot{cursor:crosshair;user-select:none}.tt.paint{touch-action:none}
+.ovbox{max-height:350px;overflow:auto}
+.ov{margin-top:20px}
+.ov td{white-space:nowrap}
+.ov td.c{background:var(--c);white-space:normal;word-break:keep-all;min-width:90px}
+.nameLink{color:#000;transition:.1s ease-in all}.nameLink:hover{color:#039be5}
+/* 이름 고르기 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{display:inline-block;height:32px;line-height:32px;padding:0 12px;border-radius:16px;background:#e4e4e4;color:rgba(0,0,0,.7);font-size:13px;cursor:pointer}
+.chip:hover{background:#d4d4d4;color:#000}
+.chip.empty{background:transparent;border:1px dashed #bbb;line-height:30px}
+.note{font-size:.85rem;color:#757575;background:rgba(0,0,0,.04);border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.note .btn-flat{height:28px;padding:0 8px;font-size:13px}
+/* 편집 */
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pal button{border:2px solid transparent;border-radius:16px;height:32px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer;background:var(--c);color:rgba(0,0,0,.8)}
+.pal button.eraser{background:#fff;border:1px dashed #999}
+.pal button[aria-pressed=true]{border-color:#000;font-weight:700}
+.erow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
+.erow .minput{flex:1 1 160px;width:auto}
+.msg{min-height:20px;font-size:.85rem;color:#039be5;margin-top:4px}
+.sec{border-top:1px solid rgba(0,0,0,.12);margin-top:18px;padding-top:4px}
+textarea.minput{height:80px;border:1px solid #bbb;border-radius:4px;padding:6px;font-size:13px;resize:vertical}
+.foot{color:#9e9e9e;font-size:.85rem;margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.foot a{color:#757575}
+@media (max-width:600px){
+  h1{font-size:2.9rem}h2{font-size:2.4rem;margin:6px}h3{font-size:2rem}h4{font-size:1.5rem}
+  .page>.card{padding:20px 12px}
+  .tt tbody td{height:56px;padding:6px 2px;font-size:12px}.tt th{padding:10px 2px;font-size:13px}.tt th:first-child{width:15%}
+  .vhead .right{margin-left:0}.sws{margin-left:0}
+}
+@media print{
+  body{background:#fff}.noprint,.sws,.foot,.note{display:none!important}
+  .page>.card{box-shadow:none!important;background:#fff;padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="page" id="vPick"><div class="card">
+  <h1 class="bold"><div>인과영</div><div>2학년 시간표</div></h1>
+  <h4 class="light">이름을 입력하세요.</h4>
+  <div class="switch"><label>1학기<input type="checkbox" class="semSw" aria-label="2학기 보기"><span class="lever"></span>2학기</label></div>
+  <div id="banner"></div>
+  <div class="field"><label for="q">이름</label><input id="q" type="text" autocomplete="off"></div>
+  <div class="chips" id="names"></div>
+  <p class="note" id="pickInfo" style="background:none;padding:0"></p>
+  <div class="foot"><span>2027 인과영 2학년 시간표</span><a href="#edit" class="adminLink">관리자 로그인</a></div>
+</div></div>
+
+<div class="page hide" id="vView"><div class="card" id="cont">
+  <div id="banner2"></div>
+  <div class="vhead">
+    <div class="ttl"><button class="icon-btn noprint" id="back" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 id="vName" class="bold"></h2><h4 id="vInfo"></h4></div>
+    <div class="sws">
+      <div class="switch"><label>흑백<input type="checkbox" id="oColor" checked><span class="lever"></span>색상</label></div>
+      <div class="switch"><label>공강 숨김<input type="checkbox" id="oGg"><span class="lever"></span>공강 표시</label></div>
+      <div class="switch"><label>1학기<input type="checkbox" class="semSw" aria-label="2학기 보기"><span class="lever"></span>2학기</label></div>
+    </div>
+    <button class="btn-flat right noprint" id="print">시간표만 출력</button>
+  </div>
+  <div id="vTable"></div>
+  <div id="gg" class="noprint">
+    <h3 class="bold">겹강</h3>
+    <div class="field"><label for="ovQ">겹강 검색</label><input id="ovQ" type="text" autocomplete="off"></div>
+    <div id="ovBox"></div>
+  </div>
+  <div class="foot noprint"><span>2027 인과영 2학년 시간표</span><a href="#edit" class="adminLink">관리자 로그인</a></div>
+</div></div>
+
+<div class="page hide" id="vLogin"><div class="card">
+  <h1 class="bold"><div>관리자</div><div>로그인</div></h1>
+  <h4 class="light">편집하려면 로그인하세요.</h4>
+  <form id="lForm" autocomplete="on">
+    <div class="field"><label for="lId">아이디</label><input id="lId" type="text" autocomplete="username"></div>
+    <div class="field"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password"></div>
+    <div class="erow"><button class="btn" type="submit">로그인</button><a class="btn-flat" href="#">취소</a></div>
+    <div class="msg" id="lMsg" style="color:#e53935"></div>
+  </form>
+</div></div>
+
+<div class="page hide" id="vEdit"><div class="card">
+  <div class="vhead"><div class="ttl"><a class="icon-btn" href="#" aria-label="보기 화면으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h2 class="bold">시간표 편집</h2></div>
+    <div class="sws"><div class="switch"><label>1학기<input type="checkbox" class="semSw" aria-label="2학기 편집"><span class="lever"></span>2학기</label></div></div><button class="btn-flat right" id="logout">로그아웃</button></div>
+  <p class="note">고친 내용은 <b>이 브라우저에만</b> 자동 저장돼요. 모두에게 보이게 하려면 아래 <b>data.json 저장</b>으로 받은 파일을 사이트 파일 옆에 올려 주세요.</p>
+  <div class="erow">
+    <button class="icon-btn" id="ePrev" aria-label="이전 학생" style="top:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+    <select id="eSel" class="minput" aria-label="학생 선택"></select>
+    <button class="icon-btn" id="eNext" aria-label="다음 학생" style="top:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+    <button class="btn-flat" id="eUndo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>되돌리기</button>
+  </div>
+  <div class="note" style="background:none;padding:0;margin:4px 0 0">과목을 고른 뒤 시간표 칸을 누르거나 끌어서 칠하세요. 과목마다 색이 하나씩 정해져 있어요.</div>
+  <div class="pal" id="pal"></div>
+  <div class="erow"><input id="newSubj" class="minput" placeholder="목록에 없는 과목 추가"><button class="btn-flat" id="addSubj">추가</button></div>
+  <div class="switch"><label>이 학생만<input type="checkbox" id="eAll"><span class="lever"></span>모든 학생에게 같이 칠하기 (창체·동아리 등)</label></div>
+  <div id="eTable"></div>
+  <div class="msg" id="eMsg"></div>
+  <p class="note" id="eProg" style="margin-top:10px"></p>
+
+  <div class="sec"><h5>다른 학생 시간표 복사</h5>
+    <div class="erow"><select id="eCopyFrom" class="minput" aria-label="복사할 학생"></select><button class="btn" id="eCopy">이 학생에게 복사</button></div></div>
+  <div class="sec"><h5>학생 이름</h5>
+    <div class="erow"><input id="eName" class="minput" aria-label="이름 바꾸기"><button class="btn-flat" id="eRename">이름 바꾸기</button></div>
+    <div class="erow"><input id="eAddName" class="minput" placeholder="새 학생 이름"><button class="btn-flat" id="eAdd">학생 추가</button><button class="btn-flat red-t" id="eDel">이 학생 삭제</button></div></div>
+  <div class="sec"><h5>내보내기 · 가져오기</h5>
+    <div class="erow"><button class="btn" id="eDown"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67 2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z"/></svg>data.json 저장</button><button class="btn-flat" id="eCopyJson">내용 복사</button>
+      <label class="btn-flat" for="eFile">파일 가져오기</label><input id="eFile" type="file" accept=".json,application/json" class="hide"></div>
+    <textarea id="ePaste" class="minput" placeholder="data.json 내용을 붙여 넣고 '적용'"></textarea>
+    <div class="erow"><button class="btn-flat" id="eApply">붙여넣은 내용 적용</button><button class="btn-flat red-t" id="eDiscard">편집본 버리기</button></div>
+    <div class="msg" id="eMsg2"></div></div>
+</div></div>
+
+<script>
+{
+const DAYS=['월','화','수','목','금'],P=9,DKEY='iasa2.draft.v1',SKEY='iasa2.sem';
+const SUBJ={1:["문학","화법과 작문","경제","세계지리","Public Speaking and Presentation","영미문화탐구","생활스포츠","확률과 통계","(AP) 미적분학Ⅰ","(AP) 일반물리학Ⅰ","(AP) 일반물리학실험Ⅰ","물리학Ⅲ","(AP) 일반화학Ⅰ","(AP) 일반화학실험Ⅰ","생활속의화학","일반생명과학Ⅰ","생명과학실험Ⅰ","일반지구과학Ⅰ","알고리즘","창의적 디자인Ⅰ","사회문제와 인문학적 상상력","생활속의 공학","과학문명사","미래주제연구","생활속의 데이터 분석"],
+2:["논리적글쓰기","발표와 토론","법과정치","한국지리","고급영어토론","고급영어작문","단체운동","(AP) 미적분학Ⅱ","정수론","(AP) 일반물리학Ⅱ","(AP) 일반물리학실험Ⅱ","(AP) 일반화학Ⅱ","(AP) 일반화학실험Ⅱ","(AP) 일반생물학","생명과학실험Ⅱ","일반지구과학Ⅱ","(AP) 프로그래밍과문제해결","아티언스Ⅰ(필수)","물상과학과 융합","아름다운 바이오화학","융합@수학Ⅰ","인공지능과 미래사회"]};
+const EXTRA=['창체','동아리','SA'];
+/* 원래 사이트의 Materialize lighten-3 17색 + 추가 색(blue-grey·grey lighten-3, accent-1 16색) */
+const PALETTE=['#ef9a9a','#f48fb1','#ce93d8','#80cbc4','#ffcc80','#9fa8da','#80deea','#c5e1a5','#e6ee9c','#ffe082','#bcaaa4','#81d4fa','#ffab91','#a5d6a7','#b39ddb','#fff59d','#90caf9',
+ '#b0bec5','#d6d6d6','#ff8a80','#ff80ab','#ea80fc','#b388ff','#8c9eff','#82b1ff','#80d8ff','#84ffff','#a7ffeb','#b9f6ca','#ccff90','#f4ff81','#ffff8d','#ffe57f','#ffd180','#ff9e80'];
+const NAMES=["김지아","서하은","이채원","김건우","김규완","김준수","김지석","문성현","박슬우","심하빈","왕재빈","임세인","정우석","최준혁","한지원","허주원","이서인","이예소","황수정","김민준","김윤성","김재희","노현서","민지훈","박준서","박준우","서룩","유선우","유승호","이정민","이제현","최윤호","강도윤","김민찬","김세훈","김승윤","박연우","오지환","유현우","이영렬","이은찬","이하율","이현빈","이현성","임호진","장준호","조성환","하예닮","홍리우","김민준","류형준","민지환","손성연","송영찬","송재원","이민재","이성후","이희도","전원상","정한경","조성민","조은찬","지윤상","홍채혁","황태성","박수민","박예은","이지우","김윤혁","김태겸","문은빈","방현식","심한준","이강민","이준성","이태규","이태환","이희중","조유강","최윤제","하승우"];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const empty=()=>Array.from({length:5},()=>Array(P).fill(''));
+
+function defaultData(){
+  const cnt={},seen={};NAMES.forEach(n=>cnt[n]=(cnt[n]||0)+1);
+  return {version:1,extraSubjects:{1:[],2:[]},students:NAMES.map((n,i)=>{let name=n;if(cnt[n]>1){seen[n]=(seen[n]||0)+1;name=n+' ('+seen[n]+')'}return{id:'s'+String(i+1).padStart(2,'0'),name}}),timetable:{1:{},2:{}}};
+}
+function normalize(d){
+  if(!d||!Array.isArray(d.students))throw new Error('형식 오류');
+  d.timetable=d.timetable||{};d.timetable[1]=d.timetable[1]||{};d.timetable[2]=d.timetable[2]||{};
+  d.extraSubjects=d.extraSubjects||{};d.extraSubjects[1]=d.extraSubjects[1]||[];d.extraSubjects[2]=d.extraSubjects[2]||[];
+  d.students=d.students.filter(s=>s&&s.id).map(s=>({id:String(s.id),name:String(s.name||s.id)}));
+  return d;
+}
+
+let pub=defaultData(),draft=null,useDraft=true,sem=ls.get(SKEY)==='2'?2:1,brush=null,undo=[];
+try{const t=ls.get(DKEY);if(t)draft=normalize(JSON.parse(t))}catch(e){draft=null}
+const data=()=>(draft&&useDraft&&authed)?draft:pub;
+const saveDraft=()=>ls.set(DKEY,JSON.stringify(draft));
+
+function subjects(d,s){return[...EXTRA,...SUBJ[s],...(d.extraSubjects[s]||[])]}
+/* 학기 안에서 과목과 색을 일대일로 대응 */
+function color(d,s,name){let i=subjects(d,s).indexOf(name);if(i<0){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;i=PALETTE.length+h}
+  return i<PALETTE.length?PALETTE[i]:`hsl(${Math.round((i-PALETTE.length)*137.508)%360} 75% 82%)`}
+function grid(d,s,id){const g=d.timetable[s][id];return Array.isArray(g)?g:empty()}
+function filled(g,all){let n=0;g.forEach(r=>r.forEach(c=>{if(c&&(all||!EXTRA.includes(c)))n++}));return n}
+const byId=(d,id)=>d.students.find(s=>s.id===id);
+
+function tableHTML(d,s,g,paint){
+  const gg=$('#oGg').checked&&!paint;
+  let h=`<table class="tt${paint?' paint':''}"><thead><tr><th></th>${DAYS.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`;
+  for(let t=0;t<P;t++){h+=`<tr><td>${t+1}교시</td>`;for(let dd=0;dd<5;dd++){const c=g[dd][t];
+    h+=c?`<td class="c slot" data-d="${dd}" data-t="${t}" style="--c:${color(d,s,c)}">${esc(c)}</td>`:`<td class="slot" data-d="${dd}" data-t="${t}">${gg?'공강':''}</td>`}h+='</tr>'}
+  return h+'</tbody></table>';
+}
+function bannerHTML(){return draft&&authed?`<div class="note">${useDraft?'이 브라우저에 저장된 <b>편집본</b>을 보고 있어요.':'공개된 data.json을 보고 있어요.'}<button class="btn-flat" data-tog>${useDraft?'공개본 보기':'편집본 보기'}</button></div>`:''}
+
+/* ---------- 보기 ---------- */
+function renderPick(){
+  const d=data(),q=$('#q').value.trim();
+  const list=d.students.filter(s=>!q||s.name.includes(q));
+  const done=d.students.filter(s=>filled(grid(d,sem,s.id))).length;
+  $('#pickInfo').textContent=`${sem}학기 · ${d.students.length}명 중 ${done}명 시간표 입력됨 (점선은 아직 미입력)`;
+  $('#names').innerHTML=list.map(s=>`<a href="#${esc(s.id)}" class="chip${filled(grid(d,sem,s.id))?'':' empty'}">${esc(s.name)}</a>`).join('')||'<span class="note" style="background:none;padding:0">찾는 이름이 없어요.</span>';
+  $('#banner').innerHTML=bannerHTML();
+}
+function renderView(id){
+  const d=data(),st=byId(d,id);if(!st){location.hash='';return}
+  const g=grid(d,sem,id);
+  document.body.classList.toggle('mono',!$('#oColor').checked);
+  $('#vName').textContent=st.name;
+  const n=filled(g,true);$('#vInfo').textContent=n?`${n}시간`:'미입력';
+  $('#vTable').innerHTML=tableHTML(d,sem,g,false);
+  $('#banner2').innerHTML=bannerHTML();
+  const q=$('#ovQ').value.trim(),rows=[];
+  for(const o of d.students){if(o.id===id||(q&&!o.name.includes(q)))continue;const og=grid(d,sem,o.id),m={};let c=0;
+    for(let a=0;a<5;a++)for(let t=0;t<P;t++){const x=g[a][t];if(x&&!EXTRA.includes(x)&&x===og[a][t]){c++;m[x]=(m[x]||0)+1}}
+    if(c)rows.push({o,c,m:Object.keys(m)})}
+  rows.sort((a,b)=>b.c-a.c||a.o.name.localeCompare(b.o.name,'ko'));
+  const mag=Math.max(0,...rows.map(r=>r.m.length));
+  $('#ovBox').innerHTML=rows.length?`<div class="ovbox"><table class="ov"><thead><tr><th>이름</th><th>시간</th>${Array.from({length:mag},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><a class="nameLink" href="#${esc(r.o.id)}">${esc(r.o.name)}</a></td><td>${r.c}시간</td>${r.m.map(k=>`<td class="c" style="--c:${color(d,sem,k)}">${esc(k)}</td>`).join('')}${'<td></td>'.repeat(mag-r.m.length)}</tr>`).join('')}</tbody></table></div>`:'<p class="note" style="background:none;padding:0">같은 시간에 같은 수업을 듣는 친구가 아직 없어요. (창체·동아리·SA는 모두 함께라 빼고 셌어요)</p>';
+}
+
+/* ---------- 편집 ---------- */
+let eId=null;
+function ensureDraft(){if(!draft){draft=clone(pub);saveDraft()}useDraft=true}
+function pushUndo(){undo.push(JSON.stringify(draft));if(undo.length>60)undo.shift()}
+function emsg(t,el='#eMsg'){$(el).textContent=t}
+function renderEdit(){
+  ensureDraft();const d=draft;document.body.classList.remove('mono');
+  if(!eId||!byId(d,eId))eId=d.students[0]?.id;
+  const opts=d.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${filled(grid(d,sem,s.id))?'':' · 미입력'}</option>`).join('');
+  $('#eSel').innerHTML=opts;$('#eSel').value=eId;$('#eCopyFrom').innerHTML=opts;
+  const st=byId(d,eId);$('#eName').value=st?st.name:'';
+  const subs=subjects(d,sem);if(brush!==''&&!subs.includes(brush))brush=subs[EXTRA.length];
+  $('#pal').innerHTML=`<button class="eraser" data-s="" aria-pressed="${brush===''}">지우개</button>`+subs.map(s=>`<button data-s="${esc(s)}" style="--c:${color(d,sem,s)}" aria-pressed="${brush===s}">${esc(s)}</button>`).join('');
+  $('#eTable').innerHTML=eId?tableHTML(d,sem,grid(d,sem,eId),true):'<p class="note">학생이 없어요.</p>';
+  const done=d.students.filter(s=>filled(grid(d,sem,s.id))).length;
+  $('#eProg').textContent=`${sem}학기: ${d.students.length}명 중 ${done}명 입력됨`;
+}
+function paintCell(td){
+  if(!td||!td.classList.contains('slot'))return;
+  const a=+td.dataset.d,t=+td.dataset.t,ids=$('#eAll').checked?draft.students.map(s=>s.id):[eId];
+  for(const id of ids){const g=clone(grid(draft,sem,id));g[a][t]=brush||'';draft.timetable[sem][id]=g}
+  td.className='slot'+(brush?' c':'');td.textContent=brush||'';if(brush)td.style.setProperty('--c',color(draft,sem,brush));else td.style.removeProperty('--c');
+}
+let painting=false,last=null;
+$('#eTable').addEventListener('pointerdown',e=>{const td=e.target.closest('td.slot');if(!td)return;e.preventDefault();pushUndo();painting=true;last=td;paintCell(td)});
+$('#eTable').addEventListener('pointermove',e=>{if(!painting)return;const td=document.elementFromPoint(e.clientX,e.clientY)?.closest('#eTable td.slot');if(td&&td!==last){last=td;paintCell(td)}});
+const endPaint=()=>{if(painting){painting=false;saveDraft();renderEdit()}};
+window.addEventListener('pointerup',endPaint);window.addEventListener('pointercancel',endPaint);
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brush=b.dataset.s;renderEdit()});
+$('#addSubj').onclick=()=>{const v=$('#newSubj').value.trim();if(!v)return;ensureDraft();if(!subjects(draft,sem).includes(v)){pushUndo();draft.extraSubjects[sem].push(v);saveDraft()}brush=v;$('#newSubj').value='';renderEdit()};
+$('#newSubj').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addSubj').click()});
+$('#eSel').onchange=e=>{eId=e.target.value;renderEdit()};
+const step=k=>{const i=draft.students.findIndex(s=>s.id===eId),n=draft.students[i+k];if(n){eId=n.id;renderEdit()}};
+$('#ePrev').onclick=()=>step(-1);$('#eNext').onclick=()=>step(1);
+$('#eUndo').onclick=()=>{const t=undo.pop();if(!t){emsg('되돌릴 내용이 없어요.');return}draft=JSON.parse(t);saveDraft();renderEdit();emsg('한 단계 되돌렸어요.')};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&location.hash==='#edit'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#eUndo').click()}});
+$('#eCopy').onclick=()=>{const f=$('#eCopyFrom').value;if(f===eId){emsg('같은 학생이에요.');return}pushUndo();draft.timetable[sem][eId]=clone(grid(draft,sem,f));saveDraft();renderEdit();emsg(`${byId(draft,f).name}의 ${sem}학기 시간표를 복사했어요.`)};
+$('#eRename').onclick=()=>{const v=$('#eName').value.trim();if(!v)return;pushUndo();byId(draft,eId).name=v;saveDraft();renderEdit();emsg('이름을 바꿨어요.')};
+$('#eAdd').onclick=()=>{const v=$('#eAddName').value.trim();if(!v)return;pushUndo();let k=draft.students.length+1,id;do{id='s'+String(k++).padStart(2,'0')}while(byId(draft,id));draft.students.push({id,name:v});saveDraft();eId=id;$('#eAddName').value='';renderEdit();emsg(`${v} 학생을 추가했어요.`)};
+let delArm=0;
+$('#eDel').onclick=()=>{const st=byId(draft,eId);if(!st)return;if(Date.now()-delArm>4000){delArm=Date.now();$('#eDel').textContent=`정말 '${st.name}' 삭제? 한 번 더`;setTimeout(()=>{$('#eDel').textContent='이 학생 삭제'},4000);return}
+  pushUndo();draft.students=draft.students.filter(s=>s.id!==eId);delete draft.timetable[1][eId];delete draft.timetable[2][eId];saveDraft();eId=null;delArm=0;$('#eDel').textContent='이 학생 삭제';renderEdit();emsg(`${st.name} 학생을 삭제했어요. 되돌리기로 살릴 수 있어요.`)};
+const exportText=()=>JSON.stringify(draft,null,1);
+$('#eDown').onclick=()=>{try{const u=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='data.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);emsg('data.json 저장을 시작했어요. 받아지지 않으면 내용 복사를 쓰세요.','#eMsg2')}catch(e){emsg('저장이 막혀 있어요. 내용 복사를 쓰세요.','#eMsg2')}};
+$('#eCopyJson').onclick=async()=>{try{await navigator.clipboard.writeText(exportText());emsg('복사했어요. data.json 파일에 붙여 넣으세요.','#eMsg2')}catch(e){$('#ePaste').value=exportText();$('#ePaste').select();emsg('자동 복사가 막혀 아래 칸에 내용을 넣어 두었어요. 직접 복사하세요.','#eMsg2')}};
+const importText=t=>{try{const d=normalize(JSON.parse(t));if(draft)pushUndo();draft=d;saveDraft();eId=null;renderEdit();emsg(`가져왔어요: 학생 ${d.students.length}명`,'#eMsg2')}catch(e){emsg('data.json 형식이 아니에요.','#eMsg2')}};
+$('#eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''};
+$('#eApply').onclick=()=>{const t=$('#ePaste').value.trim();if(t)importText(t)};
+let disArm=0;
+$('#eDiscard').onclick=()=>{if(Date.now()-disArm>4000){disArm=Date.now();$('#eDiscard').textContent='정말 버릴까요? 한 번 더';setTimeout(()=>{$('#eDiscard').textContent='편집본 버리기'},4000);return}
+  ls.del(DKEY);draft=null;undo=[];disArm=0;$('#eDiscard').textContent='편집본 버리기';renderEdit();emsg('편집본을 버리고 공개본으로 다시 시작했어요.','#eMsg2')};
+
+/* ---------- 로그인 (비밀번호 원문은 저장하지 않고 PBKDF2 해시만 비교) ---------- */
+const ADMIN={id:'seoluke0116',hash:'a63d593ebeca37fdffdbc1eff26e5c5213430e350222e4efbb6d837a14177869',salt:'|iasa2-timetable',iter:200000};
+const AKEY='iasa2.admin';
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+let authed=ss.get(AKEY)===ADMIN.hash;
+async function pbkdf2(pw,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:ADMIN.iter},key,256);
+  return[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+$('#lForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lId').value.trim(),pw=$('#lPw').value;$('#lMsg').textContent='';
+  if(!window.crypto||!crypto.subtle){$('#lMsg').textContent='이 주소에서는 로그인할 수 없어요. https 주소로 접속하세요.';return}
+  const h=id===ADMIN.id?await pbkdf2(pw,id+ADMIN.salt):'';
+  if(h===ADMIN.hash){authed=true;ss.set(AKEY,h);$('#lPw').value='';route()}else{$('#lMsg').textContent='아이디 또는 비밀번호가 맞지 않아요.';$('#lPw').value=''}});
+$('#logout').onclick=()=>{authed=false;ss.del(AKEY);location.hash=''};
+
+/* ---------- 공통 ---------- */
+function setSem(s){sem=s;ls.set(SKEY,String(s));document.querySelectorAll('.semSw').forEach(c=>c.checked=s===2);route()}
+document.querySelectorAll('.semSw').forEach(c=>c.addEventListener('change',e=>setSem(e.target.checked?2:1)));
+$('#q').addEventListener('input',renderPick);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('#names a');if(a)location.hash=a.getAttribute('href').slice(1)}});
+$('#ovQ').addEventListener('input',()=>renderView(location.hash.slice(1)));
+$('#oGg').onchange=()=>route();$('#oColor').onchange=()=>route();
+$('#back').onclick=()=>{location.hash=''};
+$('#print').onclick=()=>{try{window.print()}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-tog]')){useDraft=!useDraft;route()}});
+function route(){
+  const h=location.hash.slice(1),ed=h==='edit'&&authed,lg=h==='edit'&&!authed;
+  $('#vPick').classList.toggle('hide',!!h);$('#vView').classList.toggle('hide',!h||h==='edit');$('#vEdit').classList.toggle('hide',!ed);$('#vLogin').classList.toggle('hide',!lg);
+  document.querySelectorAll('.adminLink').forEach(a=>a.textContent=authed?'관리자 편집':'관리자 로그인');
+  if(lg){document.body.classList.remove('mono');setTimeout(()=>$('#lId').focus(),50)}else if(ed)renderEdit();else if(h)renderView(h);else{document.body.classList.remove('mono');renderPick()}
+}
+window.addEventListener('hashchange',()=>{$('#ovQ').value='';route();window.scrollTo(0,0)});
+setSem(sem);
+fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){pub=normalize(j);route()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
