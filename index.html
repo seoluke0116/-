@@ -1,352 +1,305 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2학년 시간표</title>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@1.0/nanumsquare.css">
+<title>한국사2 단어카드 대결</title>
 <style>
-/* VOICE: 원래 인과영 시간표 뷰어와 같은 모습
-   IDEA: 배경 위에 떠 있는 반투명 흰 카드 한 장
-   PICTURE: 과목마다 고유한 Materialize 연한 색 칸의 시간표
-   COLOUR and TYPE: back.png 배경, 흰 카드, lighten-3 색상 · NanumSquare
-   LAYOUT: 900px 카드, 이름·학점 위, 시간표, 겹강 */
-*{box-sizing:border-box;min-width:0}
-html,body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact;width:100%;min-height:100%;margin:0;overflow-x:hidden}
-body{background:url("back.png") center/cover fixed,url("https://iasa-null.github.io/myClass/back.png") center/cover fixed,#eef1f4;font-family:'NanumSquare','Nanum Gothic',sans-serif;color:rgba(0,0,0,.87);font-size:15px;line-height:1.5}
-a{color:#039be5;text-decoration:none}
-.bold{font-weight:700}.light{font-weight:300}
-h1{font-size:4.2rem;line-height:1.1;margin:2.1rem 0 1.68rem;font-weight:700}
-h2{font-size:3.56rem;line-height:1.1;margin:10px;font-weight:700;display:inline}
-h3{font-size:2.6rem;line-height:1.1;margin:2rem 0 1rem;font-weight:700}
-h4{font-size:2.28rem;line-height:1.1;margin:1.5rem 0 .9rem;font-weight:400}
-h5{font-size:1.4rem;margin:1.2rem 0 .6rem;font-weight:700}
-.page{width:100%;min-height:100vh;display:flex;padding:0;animation:fadein .3s cubic-bezier(0,.7,0,.7)}
-.page>.card{width:900px;max-width:100%;margin:auto;background:#ffffffbb;padding:30px;height:fit-content;backdrop-filter:blur(5px)}
-#vPick>.card{margin:auto}
-#vView>.card,#vEdit>.card{margin:0 auto auto}
-@media screen and (min-width:600px){.page>.card{box-shadow:20px 20px 60px #d9d9d9;border-radius:50px;background:#ffffffee}#vView>.card,#vEdit>.card{margin-top:30px;margin-bottom:30px}}
-@keyframes fadein{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.page{animation:none}}
-.hide{display:none!important}
-/* 입력칸 */
-.field{position:relative;margin:1.5rem 0 1rem}
-.field label{display:block;font-size:.8rem;color:#9e9e9e}
-.field input,.minput{width:100%;background:transparent;border:0;border-bottom:1px solid #9e9e9e;border-radius:0;outline:0;height:3rem;font:inherit;font-size:16px;color:inherit;padding:0;transition:box-shadow .3s}
-.field input:focus,.minput:focus{border-bottom:1px solid #000;box-shadow:0 1px 0 0 #000}
-select.minput{cursor:pointer}
-/* 버튼 */
-.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:2px;height:36px;padding:0 16px;font:inherit;font-size:14px;letter-spacing:.5px;cursor:pointer;background:#ffe38e;color:#a3967c;box-shadow:0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.12),0 1px 5px 0 rgba(0,0,0,.2)}
-.btn:hover{box-shadow:0 3px 3px 0 rgba(0,0,0,.14),0 1px 7px 0 rgba(0,0,0,.12),0 3px 1px -1px rgba(0,0,0,.2)}
-.btn-flat{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:2px;height:36px;padding:0 16px;font:inherit;font-size:14px;background:transparent;color:#343434;cursor:pointer}
-.btn-flat:hover{background:rgba(0,0,0,.1)}
-.btn-flat.red-t{color:#e53935}
-.icon-btn{border:0;background:transparent;border-radius:50%;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;position:relative;top:-8px}
-.icon-btn:hover{background:rgba(0,0,0,.08)}
-.ic{width:24px;height:24px;fill:#000}
-.btn .ic,.btn-flat .ic{width:18px;height:18px;fill:currentColor}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #000;outline-offset:2px}
-/* 스위치 */
-.switch{margin:5px;font-size:.8rem;color:#9e9e9e}
-.switch label{display:inline-flex;align-items:center;cursor:pointer;min-height:28px;user-select:none}
-.switch input{opacity:0;width:0;height:0;position:absolute}
-.lever{position:relative;width:36px;height:14px;background:#a6a6a6;border-radius:15px;margin:0 16px;transition:background .3s}
-.lever:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;left:-5px;top:-3px;background:#f1f1f1;box-shadow:0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14),0 1px 5px 0 rgba(0,0,0,.12);transition:left .3s,background .3s}
-.switch input:checked+.lever:after{left:21px;background:#737373}
-.switch input:focus-visible+.lever{outline:2px solid #000;outline-offset:4px}
-/* 상단 */
-.vhead{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 10px}
-.vhead .ttl{display:flex;align-items:baseline;flex-wrap:wrap}
-.vhead h4{display:inline;margin:0 0 0 6px}
-.sws{display:flex;flex-direction:column;margin-left:10px}
-.vhead .right{margin-left:auto}
-/* 표 */
-table{width:100%;border-collapse:collapse;display:table}
-thead{border-bottom:1px solid rgba(0,0,0,.12)}
-th,td{padding:15px 5px;text-align:center;vertical-align:middle;border:0}
-th{font-weight:700}
-tbody tr:nth-child(odd){background:rgba(242,242,242,.5)}
-.tt{margin-top:20px;table-layout:fixed}
-.tt th:first-child{width:12%}
-.tt tbody td{height:65px;padding:13px 10px;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
-.tt td.c{background:var(--c)}
-.mono .tt td.c,.mono .ov td.c,.mono .pal button{background:#fff!important}
-.tt.paint td.slot{cursor:crosshair;user-select:none}.tt.paint{touch-action:none}
-.ovbox{max-height:350px;overflow:auto}
-.ov{margin-top:20px}
-.ov td{white-space:nowrap}
-.ov td.c{background:var(--c);white-space:normal;word-break:keep-all;min-width:90px}
-.nameLink{color:#000;transition:.1s ease-in all}.nameLink:hover{color:#039be5}
-/* 이름 고르기 */
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.chip{display:inline-block;height:32px;line-height:32px;padding:0 12px;border-radius:16px;background:#e4e4e4;color:rgba(0,0,0,.7);font-size:13px;cursor:pointer}
-.chip:hover{background:#d4d4d4;color:#000}
-.chip.empty{background:transparent;border:1px dashed #bbb;line-height:30px}
-.note{font-size:.85rem;color:#757575;background:rgba(0,0,0,.04);border-radius:8px;padding:8px 12px;margin:0 0 12px}
-.note .btn-flat{height:28px;padding:0 8px;font-size:13px}
-/* 편집 */
-.pal{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.pal button{border:2px solid transparent;border-radius:16px;height:32px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer;background:var(--c);color:rgba(0,0,0,.8)}
-.pal button.eraser{background:#fff;border:1px dashed #999}
-.pal button[aria-pressed=true]{border-color:#000;font-weight:700}
-.erow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
-.erow .minput{flex:1 1 160px;width:auto}
-.msg{min-height:20px;font-size:.85rem;color:#039be5;margin-top:4px}
-.sec{border-top:1px solid rgba(0,0,0,.12);margin-top:18px;padding-top:4px}
-textarea.minput{height:80px;border:1px solid #bbb;border-radius:4px;padding:6px;font-size:13px;resize:vertical}
-.foot{color:#9e9e9e;font-size:.85rem;margin-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.foot a{color:#757575}
-@media (max-width:600px){
-  h1{font-size:2.9rem}h2{font-size:2.4rem;margin:6px}h3{font-size:2rem}h4{font-size:1.5rem}
-  .page>.card{padding:20px 12px}
-  .tt tbody td{height:56px;padding:6px 2px;font-size:12px}.tt th{padding:10px 2px;font-size:13px}.tt th:first-child{width:15%}
-  .vhead .right{margin-left:0}.sws{margin-left:0}
-}
-@media print{
-  body{background:#fff}.noprint,.sws,.foot,.note{display:none!important}
-  .page>.card{box-shadow:none!important;background:#fff;padding:10px}
-}
+:root{--bg:#f4f3ef;--card:#fff;--ink:#22211d;--mute:#7a776e;--line:#e3e0d6;--ac:#2b5fd9;--ok:#1f9d55;--no:#e0483a;--hl:#ffe98a}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1e1c;--ink:#edece7;--mute:#9b988f;--line:#36342f;--ac:#7aa2ff;--ok:#4cc583;--no:#ff7466;--hl:#6a5a12}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<div class="page" id="vPick"><div class="card">
-  <h1 class="bold"><div>인과영</div><div>2학년 시간표</div></h1>
-  <h4 class="light">이름을 입력하세요.</h4>
-  <div class="switch"><label>1학기<input type="checkbox" class="semSw" aria-label="2학기 보기"><span class="lever"></span>2학기</label></div>
-  <div id="banner"></div>
-  <div class="field"><label for="q">이름</label><input id="q" type="text" autocomplete="off"></div>
-  <div class="chips" id="names"></div>
-  <p class="note" id="pickInfo" style="background:none;padding:0"></p>
-  <div class="foot"><span>2027 인과영 2학년 시간표</span><a href="#edit" class="adminLink">관리자 로그인</a></div>
-</div></div>
-
-<div class="page hide" id="vView"><div class="card" id="cont">
-  <div id="banner2"></div>
-  <div class="vhead">
-    <div class="ttl"><button class="icon-btn noprint" id="back" aria-label="뒤로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><h2 id="vName" class="bold"></h2><h4 id="vInfo"></h4></div>
-    <div class="sws">
-      <div class="switch"><label>흑백<input type="checkbox" id="oColor" checked><span class="lever"></span>색상</label></div>
-      <div class="switch"><label>공강 숨김<input type="checkbox" id="oGg"><span class="lever"></span>공강 표시</label></div>
-      <div class="switch"><label>1학기<input type="checkbox" class="semSw" aria-label="2학기 보기"><span class="lever"></span>2학기</label></div>
-    </div>
-    <button class="btn-flat right noprint" id="print">시간표만 출력</button>
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+.modes{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.modes button{flex:1;border:none;background:transparent;color:var(--mute);font:600 15px/1 inherit;padding:11px 0;border-radius:9px;cursor:pointer}
+.modes button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
+select,.btn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 10px;border-radius:9px;cursor:pointer}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.stat{display:flex;gap:12px;font-size:13px;color:var(--mute);margin:4px 0 6px}
+.stat b{color:var(--ink)}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.card{background:var(--card);border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,.06);padding:26px 22px;min-height:230px;display:flex;flex-direction:column;justify-content:center;position:relative;cursor:default}
+.card.flip{cursor:pointer}
+.meta{position:absolute;top:12px;left:18px;right:18px;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.q{font-size:19px;line-height:1.9;word-break:keep-all;margin-top:10px}
+.ctx{font-size:15px;line-height:1.75;color:var(--mute);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--line)}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2.5px solid var(--ac);margin:0 2px;text-align:center;color:transparent}
+.blank.show{color:var(--ink);background:var(--hl);border-radius:4px 4px 0 0;font-weight:800;padding:0 4px}
+.blank.wrong{background:color-mix(in srgb,var(--no) 25%,transparent)}
+.hint{text-align:center;font-size:13px;color:var(--mute);margin-top:18px}
+.act{display:flex;gap:10px;margin-top:14px}
+.act button{flex:1;font:700 16px/1 inherit;padding:16px 0;border-radius:14px;border:none;cursor:pointer;color:#fff}
+.act .no{background:var(--no)}.act .ok{background:var(--ok)}
+.choices{display:grid;gap:8px;margin-top:14px}
+.choices button{font:600 16px/1.4 inherit;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.choices button .n{color:var(--mute);margin-right:10px;font-weight:700}
+.choices button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.choices button.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,var(--card))}
+.spell{display:flex;gap:8px;margin-top:14px}
+.spell input{flex:1;font:600 17px/1 inherit;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+.spell input:focus{border-color:var(--ac)}
+.spell button{font:700 15px/1 inherit;padding:0 18px;border-radius:14px;border:none;background:var(--ac);color:#fff;cursor:pointer}
+.res{margin-top:10px;font-weight:700;text-align:center;min-height:24px}
+.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.end{text-align:center}.end .big{font-size:22px;font-weight:800;margin-bottom:6px}
+.note{font-size:12px;color:var(--mute)}
+.hid{display:none}
+</style>
+<div class="tabs"><button id="tPrac" class="on" type="button">연습</button><button id="tBat" type="button">대결</button></div>
+<div class="wrap" id="practice">
+ <div class="modes" id="modes">
+  <button data-m="mem" class="on">암기</button>
+  <button data-m="mc">객관식</button>
+  <button data-m="sp">스펠</button>
+ </div>
+ <div class="opts">
+  <select id="sec"></select>
+  <select id="ord"><option value="flow">흐름 순서</option><option value="rand">무작위</option></select>
+  <select id="pool"><option value="all">전체</option><option value="wrong">틀린·안 푼 것만</option></select>
+  <button class="btn pri" id="go">시작</button>
+  <button class="btn" id="reset" style="margin-left:auto">기록 초기화</button>
+ </div>
+ <div class="stat" id="stat"></div>
+ <div class="bar"><i id="bar"></i></div>
+ <div id="stage"></div>
+</div>
+<div id="battle" class="wrap hid">
+ <div id="bLobby" class="card" style="min-height:0;cursor:default">
+  <div class="big" style="font-size:20px;font-weight:800;margin-bottom:6px">실시간 대결</div>
+  <div class="note" style="margin-bottom:12px">같은 방 코드로 들어온 사람끼리 최대 5명. 빈칸을 먼저 맞힌 사람이 1점! 답은 직접 입력해요.</div>
+  <div class="spell" style="margin-top:0"><input id="nick" maxlength="10" placeholder="닉네임"></div>
+  <div class="spell"><input id="code" maxlength="8" placeholder="방 코드 (숫자·영문 소문자)"><button id="bJoin" type="button">입장</button></div>
+  <div style="margin-top:10px"><button class="btn" id="bNew" type="button">새 방 만들기</button></div>
+  <div class="res" id="lobbyMsg"></div>
+ </div>
+ <div id="bRoom" class="hid">
+  <div class="opts" style="margin-top:0">
+   <span style="font-weight:700">방 코드 <span id="rCode" style="color:var(--ac)"></span></span>
+   <span class="note" id="rConn"></span>
+   <button class="btn" id="bLeave" type="button" style="margin-left:auto">나가기</button>
   </div>
-  <div id="vTable"></div>
-  <div id="gg" class="noprint">
-    <h3 class="bold">겹강</h3>
-    <div class="field"><label for="ovQ">겹강 검색</label><input id="ovQ" type="text" autocomplete="off"></div>
-    <div id="ovBox"></div>
+  <div id="players" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+  <div id="hostCtl" class="opts hid">
+   <select id="bSec"></select>
+   <select id="bCnt"><option>10</option><option selected>20</option><option>30</option></select>
+   <span class="note">문제</span>
+   <button class="btn pri" id="bStart" type="button">시작</button>
   </div>
-  <div class="foot noprint"><span>2027 인과영 2학년 시간표</span><a href="#edit" class="adminLink">관리자 로그인</a></div>
-</div></div>
-
-<div class="page hide" id="vLogin"><div class="card">
-  <h1 class="bold"><div>관리자</div><div>로그인</div></h1>
-  <h4 class="light">편집하려면 로그인하세요.</h4>
-  <form id="lForm" autocomplete="on">
-    <div class="field"><label for="lId">아이디</label><input id="lId" type="text" autocomplete="username"></div>
-    <div class="field"><label for="lPw">비밀번호</label><input id="lPw" type="password" autocomplete="current-password"></div>
-    <div class="erow"><button class="btn" type="submit">로그인</button><a class="btn-flat" href="#">취소</a></div>
-    <div class="msg" id="lMsg" style="color:#e53935"></div>
-  </form>
-</div></div>
-
-<div class="page hide" id="vEdit"><div class="card">
-  <div class="vhead"><div class="ttl"><a class="icon-btn" href="#" aria-label="보기 화면으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a><h2 class="bold">시간표 편집</h2></div>
-    <div class="sws"><div class="switch"><label>1학기<input type="checkbox" class="semSw" aria-label="2학기 편집"><span class="lever"></span>2학기</label></div></div><button class="btn-flat right" id="logout">로그아웃</button></div>
-  <p class="note">고친 내용은 <b>이 브라우저에만</b> 자동 저장돼요. 모두에게 보이게 하려면 아래 <b>data.json 저장</b>으로 받은 파일을 사이트 파일 옆에 올려 주세요.</p>
-  <div class="erow">
-    <button class="icon-btn" id="ePrev" aria-label="이전 학생" style="top:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
-    <select id="eSel" class="minput" aria-label="학생 선택"></select>
-    <button class="icon-btn" id="eNext" aria-label="다음 학생" style="top:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
-    <button class="btn-flat" id="eUndo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>되돌리기</button>
-  </div>
-  <div class="note" style="background:none;padding:0;margin:4px 0 0">과목을 고른 뒤 시간표 칸을 누르거나 끌어서 칠하세요. 과목마다 색이 하나씩 정해져 있어요.</div>
-  <div class="pal" id="pal"></div>
-  <div class="erow"><input id="newSubj" class="minput" placeholder="목록에 없는 과목 추가"><button class="btn-flat" id="addSubj">추가</button></div>
-  <div class="switch"><label>이 학생만<input type="checkbox" id="eAll"><span class="lever"></span>모든 학생에게 같이 칠하기 (창체·동아리 등)</label></div>
-  <div id="eTable"></div>
-  <div class="msg" id="eMsg"></div>
-  <p class="note" id="eProg" style="margin-top:10px"></p>
-
-  <div class="sec"><h5>다른 학생 시간표 복사</h5>
-    <div class="erow"><select id="eCopyFrom" class="minput" aria-label="복사할 학생"></select><button class="btn" id="eCopy">이 학생에게 복사</button></div></div>
-  <div class="sec"><h5>학생 이름</h5>
-    <div class="erow"><input id="eName" class="minput" aria-label="이름 바꾸기"><button class="btn-flat" id="eRename">이름 바꾸기</button></div>
-    <div class="erow"><input id="eAddName" class="minput" placeholder="새 학생 이름"><button class="btn-flat" id="eAdd">학생 추가</button><button class="btn-flat red-t" id="eDel">이 학생 삭제</button></div></div>
-  <div class="sec"><h5>내보내기 · 가져오기</h5>
-    <div class="erow"><button class="btn" id="eDown"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67 2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z"/></svg>data.json 저장</button><button class="btn-flat" id="eCopyJson">내용 복사</button>
-      <label class="btn-flat" for="eFile">파일 가져오기</label><input id="eFile" type="file" accept=".json,application/json" class="hide"></div>
-    <textarea id="ePaste" class="minput" placeholder="data.json 내용을 붙여 넣고 '적용'"></textarea>
-    <div class="erow"><button class="btn-flat" id="eApply">붙여넣은 내용 적용</button><button class="btn-flat red-t" id="eDiscard">편집본 버리기</button></div>
-    <div class="msg" id="eMsg2"></div></div>
-</div></div>
-
+  <div id="bStage"></div>
+ </div>
+</div>
+<style>
+.ptag{background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);min-width:90px}
+.ptag b{font-size:18px;display:block}
+.ptag.me{outline:2px solid var(--ac)}
+.ptag.win{background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.timerbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:10px 0 0}.timerbar i{display:block;height:100%;background:var(--ac)}
+.tabs{max-width:640px;margin:0 auto;padding:12px 16px 0;display:flex;gap:6px}
+.tabs button{font:700 14px/1 inherit;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.__HSDATA={"S":[["만주의 무장 투쟁","60~61쪽"],["중국 관내의 민족 통일 전선","61쪽"],["충칭 임시 정부와 한국광복군","62쪽"],["광복을 준비하다","63~64쪽"],["국제 사회가 한국의 독립을 약속하다","65쪽"],["냉전 체제와 동아시아","72~73쪽"],["광복 직후의 정치 세력","74쪽"],["38도선과 미·소 군정","75쪽"],["모스크바 3국 외상 회의와 신탁 통치 논쟁","76~77쪽"],["통일 정부를 세우려는 노력","78~79쪽"],["대한민국 정부 수립","82쪽"],["북한 정권 수립","83쪽"],["정부 수립 이후의 과제","84~85쪽"],["6·25 전쟁의 전개","88~89쪽"],["전쟁이 남긴 것","90쪽"],["이승만 정부의 장기 집권","92~93쪽"],["전후 복구와 경제","94~95쪽"],["4·19 혁명","98~99쪽"],["5·16 군사 정변과 박정희 정부","100~101쪽"],["유신 체제와 민주화 운동","102~103쪽"]],"C":[[0,"","1931년 일본은 ","만주 사변","을 일으켜 만주를 차지하고, 이듬해 그곳에 만주국을 세웠다."],[0,"","1931년 일본은 만주 사변을 일으켜 만주를 차지하고, 이듬해 그곳에 ","만주국","을 세웠다."],[0,"1931년 일본은 만주 사변을 일으켜 만주를 차지하고, 이듬해 그곳에 만주국을 세웠다. 이 일로 중국인들 사이에 반일 감정이 크게 일어났고, 만주의 한국 독립군은 중국군과 손을 잡을 수 있게 되었다.","이것이 ","한·중 연합"," 작전이다."],[0,"","","북만주","에서는 지청천이 이끄는 한국 독립군이 중국군과 함께 쌍성보 전투와 대전자령 전투에서 일본군을 물리쳤다."],[0,"","북만주에서는 ","지청천","이 이끄는 한국 독립군이 중국군과 함께 쌍성보 전투와 대전자령 전투에서 일본군을 물리쳤다."],[0,"","북만주에서는 지청천이 이끄는 ","한국 독립군","이 중국군과 함께 쌍성보 전투와 대전자령 전투에서 일본군을 물리쳤다."],[0,"","북만주에서는 지청천이 이끄는 한국 독립군이 중국군과 함께 ","쌍성보"," 전투와 대전자령 전투에서 일본군을 물리쳤다."],[0,"","북만주에서는 지청천이 이끄는 한국 독립군이 중국군과 함께 쌍성보 전투와 ","대전자령"," 전투에서 일본군을 물리쳤다."],[0,"","","남만주","에서는 양세봉이 이끄는 조선 혁명군이 중국 의용군과 함께 영릉가 전투와 흥경성 전투에서 승리하였다."],[0,"","남만주에서는 ","양세봉","이 이끄는 조선 혁명군이 중국 의용군과 함께 영릉가 전투와 흥경성 전투에서 승리하였다."],[0,"","남만주에서는 양세봉이 이끄는 ","조선 혁명군","이 중국 의용군과 함께 영릉가 전투와 흥경성 전투에서 승리하였다."],[0,"","남만주에서는 양세봉이 이끄는 조선 혁명군이 중국 의용군과 함께 ","영릉가"," 전투와 흥경성 전투에서 승리하였다."],[0,"","남만주에서는 양세봉이 이끄는 조선 혁명군이 중국 의용군과 함께 영릉가 전투와 ","흥경성"," 전투에서 승리하였다."],[0,"","한국 독립군의 상당수는 임시 정부의 요청에 따라 ","중국 관내","로 옮겨 갔고, 조선 혁명군은 양세봉이 일제의 밀정에게 피살된 뒤 세력이 약해졌다."],[0,"","만주에서는 ","중국 공산당","이 주도하여 여러 민족이 함께 싸우는 동북 항일 연군이 조직되었고, 한국인 유격대도 여기에 참여하였다."],[0,"","만주에서는 중국 공산당이 주도하여 여러 민족이 함께 싸우는 ","동북"," 항일 연군이 조직되었고, 한국인 유격대도 여기에 참여하였다."],[0,"만주에서는 중국 공산당이 주도하여 여러 민족이 함께 싸우는 동북 항일 연군이 조직되었고, 한국인 유격대도 여기에 참여하였다.","이 한국인 유격대는 함경도 일대의 민족주의자·사회주의자와 손잡고 ","조국 광복회","를 만들었으며, 국내로 들어와 보천보의 일제 행정 기관을 공격하기도 하였다."],[0,"만주에서는 중국 공산당이 주도하여 여러 민족이 함께 싸우는 동북 항일 연군이 조직되었고, 한국인 유격대도 여기에 참여하였다.","이 한국인 유격대는 함경도 일대의 민족주의자·사회주의자와 손잡고 조국 광복회를 만들었으며, 국내로 들어와 ","보천보","의 일제 행정 기관을 공격하기도 하였다."],[1,"","1935년 난징에서 여러 정당이 통합하여 조선 ","민족 혁명당","을 만들었다."],[1,"","","김원봉","이 중심이 되었고 민족주의자와 사회주의자가 함께 참여하였다."],[1,"","김원봉이 중심이 되었고 ","민족주의자","와 사회주의자가 함께 참여하였다."],[1,"","김원봉이 중심이 되었고 민족주의자와 ","사회주의자","가 함께 참여하였다."],[1,"1935년 난징에서 여러 정당이 통합하여 조선 민족 혁명당을 만들었다. 김원봉이 중심이 되었고 민족주의자와 사회주의자가 함께 참여하였다.","그러나 ","김구","는 임시 정부가 약해질 것을 걱정하여 참여하지 않았다."],[1,"","중·일 전쟁이 일어나자 조선 민족 혁명당은 다른 단체들과 함께 조선 민족 ","전선 연맹","을 결성하였다."],[1,"중·일 전쟁이 일어나자 조선 민족 혁명당은 다른 단체들과 함께 조선 민족 전선 연맹을 결성하였다.","그리고 그 아래에 중국 관내 최초의 한국인 무장 부대인 ","조선 의용대","를 창설하였다(1938)."],[1,"","조선 의용대는 ","중국 국민당"," 정부의 지원을 받으며 정보 수집, 포로 심문, 후방 교란 등의 활동을 하였다."],[1,"","조선 의용대는 중국 국민당 정부의 지원을 받으며 ","정보 수집",", 포로 심문, 후방 교란 등의 활동을 하였다."],[1,"","조선 의용대는 중국 국민당 정부의 지원을 받으며 정보 수집, ","포로 심문",", 후방 교란 등의 활동을 하였다."],[1,"","일본군과 직접 싸우기를 원한 조선 의용대 대원 일부는 ","화북"," 지방으로 옮겨 가 조선 의용대 (　) 지대를 만들었고, 호가장 전투 등에서 활약하였다."],[1,"","일본군과 직접 싸우기를 원한 조선 의용대 대원 일부는 화북 지방으로 옮겨 가 조선 의용대 ","화북 지대","를 만들었고, 호가장 전투 등에서 활약하였다."],[1,"","일본군과 직접 싸우기를 원한 조선 의용대 대원 일부는 화북 지방으로 옮겨 가 조선 의용대 화북 지대를 만들었고, ","호가장"," 전투 등에서 활약하였다."],[2,"","윤봉길 의거 이후 일제의 추격을 피해 여러 도시를 옮겨 다니던 대한민국 임시 정부는 1940년 ","충칭","에 자리를 잡았다."],[2,"윤봉길 의거 이후 일제의 추격을 피해 여러 도시를 옮겨 다니던 대한민국 임시 정부는 1940년 충칭에 자리를 잡았다.","같은 해 김구의 한국 국민당, ","조소앙"," 계열의 한국 독립당, 지청천의 조선 혁명당이 합쳐 한국 독립당을 만들었다."],[2,"윤봉길 의거 이후 일제의 추격을 피해 여러 도시를 옮겨 다니던 대한민국 임시 정부는 1940년 충칭에 자리를 잡았다.","같은 해 김구의 한국 국민당, 조소앙 계열의 (　), 지청천의 조선 혁명당이 합쳐 ","한국 독립당","을 만들었다."],[2,"","한국 독립당은 김구를 중심으로 임시 정부의 ","여당"," 역할을 하였다."],[2,"","임시 정부는 충칭에서 정규군인 ","한국광복군","을 창설하고 지청천을 총사령관으로 삼았다."],[2,"","임시 정부는 충칭에서 정규군인 한국광복군을 창설하고 ","지청천","을 총사령관으로 삼았다."],[2,"임시 정부는 충칭에서 정규군인 한국광복군을 창설하고 지청천을 총사령관으로 삼았다.","또 지도력을 높이기 위해 ","주석"," 중심으로 조직을 바꾸고 김구를 (　)으로 뽑았다."],[2,"임시 정부는 충칭에서 정규군인 한국광복군을 창설하고 지청천을 총사령관으로 삼았다.","또 지도력을 높이기 위해 주석 중심으로 조직을 바꾸고 ","김구","를 주석으로 뽑았다."],[2,"","1942년에는 ","김원봉"," 등 조선 민족 혁명당 계열 인사들이 임시 정부에 들어왔고, 화북으로 가지 않은 조선 의용대 일부가 한국광복군에 합류하였다."],[2,"","1942년에는 김원봉 등 조선 민족 혁명당 계열 인사들이 임시 정부에 들어왔고, 화북으로 가지 않은 ","조선 의용대"," 일부가 한국광복군에 합류하였다."],[3,"","임시 정부는 1941년 광복 뒤 세울 나라의 모습을 담은 대한민국 ","건국 강령","을 발표하였다."],[3,"","건국 강령은 ","조소앙","의 삼균주의를 바탕으로 하였는데, 삼균주의란 정치·경제·교육에서 고르게 균등을 이루자는 생각이다."],[3,"","건국 강령은 조소앙의 ","삼균주의","를 바탕으로 하였는데, (　)란 정치·경제·교육에서 고르게 균등을 이루자는 생각이다."],[3,"","건국 강령은 조소앙의 삼균주의를 바탕으로 하였는데, 삼균주의란 ","정치","·경제·교육에서 고르게 균등을 이루자는 생각이다."],[3,"","건국 강령은 조소앙의 삼균주의를 바탕으로 하였는데, 삼균주의란 정치·","경제","·교육에서 고르게 균등을 이루자는 생각이다."],[3,"","건국 강령은 조소앙의 삼균주의를 바탕으로 하였는데, 삼균주의란 정치·경제·","교육","에서 고르게 균등을 이루자는 생각이다."],[3,"","건국 강령에는 ","민주 공화국"," 수립, 토지 개혁, 대기업 국유화, 무상 교육 등이 담겼다."],[3,"","건국 강령에는 민주 공화국 수립, ","토지 개혁",", 대기업 국유화, 무상 교육 등이 담겼다."],[3,"","건국 강령에는 민주 공화국 수립, 토지 개혁, 대기업 국유화, ","무상 교육"," 등이 담겼다."],[3,"","태평양 전쟁이 일어나자 임시 정부는 ","대일 선전"," 성명서를 발표하여 일본에 전쟁을 선포하고, 연합국의 일원으로 싸우겠다는 뜻을 밝혔다."],[3,"","한국광복군은 ","영국군","과 함께 인도·미얀마 전선에서 포로 심문과 선전 활동을 맡았다."],[3,"","한국광복군은 영국군과 함께 ","인도·미얀마"," 전선에서 포로 심문과 선전 활동을 맡았다."],[3,"한국광복군은 영국군과 함께 인도·미얀마 전선에서 포로 심문과 선전 활동을 맡았다.","또 미국 전략 사무국(OSS)과 함께 국내로 들어가는 ","독수리"," 작전을 준비하였으나, 일본이 갑자기 항복하는 바람에 실행하지 못하였다."],[3,"","화북에서는 ","사회주의"," 계열이 중심이 된 화북 조선 독립 동맹이 조선 의용대 화북 지대를 조선 의용군으로 바꾸어 중국 공산당의 군대와 함께 일본군에 맞섰다."],[3,"","(　)에서는 사회주의 계열이 중심이 된 ","화북"," 조선 독립 동맹이 조선 의용대 (　) 지대를 조선 의용군으로 바꾸어 중국 공산당의 군대와 함께 일본군에 맞섰다."],[3,"","화북에서는 사회주의 계열이 중심이 된 화북 조선 독립 동맹이 조선 의용대 화북 지대를 ","조선 의용군","으로 바꾸어 중국 공산당의 군대와 함께 일본군에 맞섰다."],[3,"","국내에서는 1944년 ","여운형","이 조선 건국 동맹을 만들어 징병·징용·공출을 방해하고 광복을 준비하였다."],[3,"","국내에서는 1944년 여운형이 조선 ","건국 동맹","을 만들어 징병·징용·공출을 방해하고 광복을 준비하였다."],[3,"","미주에서는 여러 한인 단체가 ","재미 한족"," 연합 위원회를 만들어 임시 정부에 의연금을 보내고 외교를 도왔으며, 미군과 함께 냅코 작전을 준비하였다."],[3,"","미주에서는 여러 한인 단체가 재미 한족 연합 위원회를 만들어 임시 정부에 ","의연금","을 보내고 외교를 도왔으며, 미군과 함께 냅코 작전을 준비하였다."],[3,"","미주에서는 여러 한인 단체가 재미 한족 연합 위원회를 만들어 임시 정부에 의연금을 보내고 외교를 도왔으며, 미군과 함께 ","냅코"," 작전을 준비하였다."],[4,"","1943년 ","미국","·영국·중국의 지도자들이 모인 카이로 회담에서 한국을 적당한 시기에 독립시키기로 처음 약속하였다."],[4,"","1943년 미국·","영국","·중국의 지도자들이 모인 카이로 회담에서 한국을 적당한 시기에 독립시키기로 처음 약속하였다."],[4,"","1943년 미국·영국·","중국","의 지도자들이 모인 카이로 회담에서 한국을 적당한 시기에 독립시키기로 처음 약속하였다."],[4,"","1943년 미국·영국·중국의 지도자들이 모인 ","카이로"," 회담에서 한국을 적당한 시기에 독립시키기로 처음 약속하였다."],[4,"","1943년 미국·영국·중국의 지도자들이 모인 카이로 회담에서 한국을 ","적당한 시기","에 독립시키기로 처음 약속하였다."],[4,"","1945년 2월의 ","얄타"," 회담에서는 소련이 독일 패망 뒤 일본과의 전쟁에 참여하기로 하였다."],[4,"","1945년 2월의 얄타 회담에서는 ","소련","이 독일 패망 뒤 일본과의 전쟁에 참여하기로 하였다."],[4,"1945년 2월의 얄타 회담에서는 소련이 독일 패망 뒤 일본과의 전쟁에 참여하기로 하였다.","같은 해 7월의 ","포츠담"," 회담에서는 카이로 선언의 내용을 다시 확인하고 일본에 무조건 항복을 요구하였다."],[4,"1945년 2월의 얄타 회담에서는 소련이 독일 패망 뒤 일본과의 전쟁에 참여하기로 하였다.","같은 해 7월의 포츠담 회담에서는 ","카이로"," 선언의 내용을 다시 확인하고 일본에 무조건 항복을 요구하였다."],[4,"1945년 2월의 얄타 회담에서는 소련이 독일 패망 뒤 일본과의 전쟁에 참여하기로 하였다.","같은 해 7월의 포츠담 회담에서는 카이로 선언의 내용을 다시 확인하고 일본에 ","무조건 항복","을 요구하였다."],[5,"","제2차 세계 대전이 끝난 뒤 국제 평화를 지키기 위해 ","유엔","이 출범하였다."],[5,"제2차 세계 대전이 끝난 뒤 국제 평화를 지키기 위해 유엔이 출범하였다.","그러나 미국과 소련의 이해관계가 부딪치면서 세계는 미국 중심의 ","자본주의"," 진영과 소련 중심의 공산주의 진영으로 나뉘어 대립하였다."],[5,"제2차 세계 대전이 끝난 뒤 국제 평화를 지키기 위해 유엔이 출범하였다.","그러나 미국과 소련의 이해관계가 부딪치면서 세계는 미국 중심의 자본주의 진영과 소련 중심의 ","공산주의"," 진영으로 나뉘어 대립하였다."],[5,"","직접 전쟁을 벌이지는 않았지만 날카롭게 맞선 이 상태를 ","냉전","이라고 한다."],[5,"","미국은 ","트루먼 독트린","을 발표하여 공산주의의 확산을 막겠다고 선언하고, 마셜 플랜으로 서유럽의 경제 재건을 도왔다."],[5,"","미국은 트루먼 독트린을 발표하여 공산주의의 확산을 막겠다고 선언하고, ","마셜 플랜","으로 서유럽의 경제 재건을 도왔다."],[5,"","미국은 트루먼 독트린을 발표하여 공산주의의 확산을 막겠다고 선언하고, 마셜 플랜으로 서유럽의 ","경제 재건","을 도왔다."],[5,"미국은 트루먼 독트린을 발표하여 공산주의의 확산을 막겠다고 선언하고, 마셜 플랜으로 서유럽의 경제 재건을 도왔다.","이에 맞서 소련은 ","코민포름","을 만들어 공산권의 정치적 결속을 다지고, 코메콘을 만들어 경제 협력을 강화하였다."],[5,"미국은 트루먼 독트린을 발표하여 공산주의의 확산을 막겠다고 선언하고, 마셜 플랜으로 서유럽의 경제 재건을 도왔다.","이에 맞서 소련은 코민포름을 만들어 공산권의 ","정치","적 결속을 다지고, 코메콘을 만들어 경제 협력을 강화하였다."],[5,"미국은 트루먼 독트린을 발표하여 공산주의의 확산을 막겠다고 선언하고, 마셜 플랜으로 서유럽의 경제 재건을 도왔다.","이에 맞서 소련은 코민포름을 만들어 공산권의 정치적 결속을 다지고, ","코메콘","을 만들어 경제 협력을 강화하였다."],[5,"미국은 트루먼 독트린을 발표하여 공산주의의 확산을 막겠다고 선언하고, 마셜 플랜으로 서유럽의 (　) 재건을 도왔다.","이에 맞서 소련은 코민포름을 만들어 공산권의 정치적 결속을 다지고, 코메콘을 만들어 ","경제"," 협력을 강화하였다."],[5,"","소련의 ","베를린 봉쇄"," 이후 냉전은 더욱 깊어졌고, 미국 쪽은 북대서양 조약 기구(NATO), 소련 쪽은 바르샤바 조약 기구를 만들어 군사적으로도 맞섰다."],[5,"","소련의 베를린 봉쇄 이후 냉전은 더욱 깊어졌고, 미국 쪽은 북대서양 조약 기구(","NATO","), 소련 쪽은 바르샤바 조약 기구를 만들어 군사적으로도 맞섰다."],[5,"","소련의 베를린 봉쇄 이후 냉전은 더욱 깊어졌고, 미국 쪽은 북대서양 조약 기구(NATO), 소련 쪽은 ","바르샤바"," 조약 기구를 만들어 군사적으로도 맞섰다."],[5,"","중국에서는 ","공산당","이 내전에서 이겨 1949년 중화 인민 공화국을 세웠고, 국민당 정부는 타이완으로 옮겨 갔다."],[5,"","중국에서는 공산당이 내전에서 이겨 1949년 ","중화 인민"," 공화국을 세웠고, 국민당 정부는 타이완으로 옮겨 갔다."],[5,"","중국에서는 공산당이 내전에서 이겨 1949년 중화 인민 공화국을 세웠고, 국민당 정부는 ","타이완","으로 옮겨 갔다."],[5,"","일본은 처음에 군대를 갖지 않겠다는 ","평화 헌법","을 만들었으나, 중국의 공산화와 6·25 전쟁을 겪은 미국은 일본을 반공 거점으로 키우려 하였다."],[5,"","일본은 ","샌프란시스코"," 강화 조약으로 주권을 되찾았고, 미국과 미·일 안보 조약을 맺었다."],[5,"","일본은 샌프란시스코 강화 조약으로 ","주권","을 되찾았고, 미국과 미·일 안보 조약을 맺었다."],[5,"","일본은 샌프란시스코 강화 조약으로 주권을 되찾았고, 미국과 미·일 ","안보"," 조약을 맺었다."],[6,"","광복 직후 ","여운형","은 조선 건국 동맹을 바탕으로 조선 건국 준비 위원회(건준)를 만들었다."],[6,"","광복 직후 여운형은 조선 ","건국 동맹","을 바탕으로 조선 건국 준비 위원회(건준)를 만들었다."],[6,"","광복 직후 여운형은 조선 건국 동맹을 바탕으로 조선 건국 준비 위원회(","건준",")를 만들었다."],[6,"","건준은 미군이 들어오기 전 미군과 협상할 대표성을 얻으려고 조선 ","인민 공화국"," 수립을 선포하였고, 지부는 인민 위원회로 바뀌었다."],[6,"","건준은 미군이 들어오기 전 미군과 협상할 대표성을 얻으려고 조선 인민 공화국 수립을 선포하였고, 지부는 ","인민 위원회","로 바뀌었다."],[6,"","건준에 비판적이었던 ","송진우"," 등 우익 인사들은 한국 민주당을 만들었다."],[6,"","건준에 비판적이었던 송진우 등 우익 인사들은 ","한국 민주당","을 만들었다."],[6,"","미국에서 돌아온 ","이승만","은 독립 촉성 중앙 협의회를 만들어 지지 세력을 모았다."],[6,"","미국에서 돌아온 이승만은 ","독립 촉성"," 중앙 협의회를 만들어 지지 세력을 모았다."],[6,"","김구 등 임시 정부 요인들은 미군정이 임시 정부를 인정하지 않았기 때문에 ","개인 자격","으로 귀국하였다."],[7,"","미국과 소련은 한반도에 있는 일본군의 ","무장 해제","를 나누어 맡기로 하고 38도선을 경계로 정하였다."],[7,"","미국과 소련은 한반도에 있는 일본군의 무장 해제를 나누어 맡기로 하고 ","38도선","을 경계로 정하였다."],[7,"","소련군이 빠르게 남쪽으로 내려오자 ","미국","이 이를 제안하였고 소련이 받아들였다."],[7,"미국과 소련은 한반도에 있는 일본군의 무장 해제를 나누어 맡기로 하고 38도선을 경계로 정하였다. 소련군이 빠르게 남쪽으로 내려오자 미국이 이를 제안하였고 소련이 받아들였다.","38도선 남쪽에서는 미군이 ","군정청","을 두고 직접 통치하였다."],[7,"미국과 소련은 한반도에 있는 일본군의 무장 해제를 나누어 맡기로 하고 38도선을 경계로 정하였다. 소련군이 빠르게 남쪽으로 내려오자 미국이 이를 제안하였고 소련이 받아들였다.","38도선 남쪽에서는 미군이 군정청을 두고 ","직접 통치","하였다."],[7,"","미군정은 한국인이 세운 어떤 조직도 정부로 인정하지 않았고, ","조선 총독부","의 체제와 법령을 상당 부분 그대로 이용하였다."],[7,"","38도선 북쪽에서는 소련군이 ","인민 위원회","에 행정을 맡기는 간접 통치를 하였다."],[7,"","38도선 북쪽에서는 소련군이 인민 위원회에 행정을 맡기는 ","간접 통치","를 하였다."],[7,"","소련은 ","김일성"," 등 공산주의 세력을 지원하여 자신들에게 우호적인 정부를 세우려 하였다."],[8,"1945년 12월 미국·영국·소련의 외무 장관이 모스크바에 모여 한국 문제를 논의하였다.","이 회의에서 한국에 민주주의 ","임시 정부","를 세우고, 이를 돕기 위해 미·소 공동 위원회를 열며, 최대 5년 동안 신탁 통치를 실시한다고 결정하였다."],[8,"1945년 12월 미국·영국·소련의 외무 장관이 모스크바에 모여 한국 문제를 논의하였다.","이 회의에서 한국에 민주주의 임시 정부를 세우고, 이를 돕기 위해 ","미·소 공동"," 위원회를 열며, 최대 5년 동안 신탁 통치를 실시한다고 결정하였다."],[8,"1945년 12월 미국·영국·소련의 외무 장관이 모스크바에 모여 한국 문제를 논의하였다.","이 회의에서 한국에 민주주의 임시 정부를 세우고, 이를 돕기 위해 미·소 공동 위원회를 열며, 최대 ","5년"," 동안 신탁 통치를 실시한다고 결정하였다."],[8,"1945년 12월 미국·영국·소련의 외무 장관이 모스크바에 모여 한국 문제를 논의하였다.","이 회의에서 한국에 민주주의 임시 정부를 세우고, 이를 돕기 위해 미·소 공동 위원회를 열며, 최대 5년 동안 ","신탁 통치","를 실시한다고 결정하였다."],[8,"1945년 12월 미국·영국·소련의 외무 장관이 (　)에 모여 한국 문제를 논의하였다. 이 회의에서 한국에 민주주의 임시 정부를 세우고, 이를 돕기 위해 미·소 공동 위원회를 열며, 최대 5년 동안 신탁 통치를 실시한다고 결정하였다.","이 회의를 ","모스크바"," 3국 외상 회의라고 한다."],[8,"","","김구","·이승만 등 우익은 신탁 통치가 민족의 자주권을 침해한다며 반탁 운동을 벌였다."],[8,"","김구·","이승만"," 등 우익은 신탁 통치가 민족의 자주권을 침해한다며 반탁 운동을 벌였다."],[8,"","김구·이승만 등 ","우익","은 신탁 통치가 민족의 자주권을 침해한다며 반탁 운동을 벌였다."],[8,"","김구·이승만 등 우익은 신탁 통치가 민족의 자주권을 침해한다며 ","반탁 운동","을 벌였다."],[8,"","","좌익","은 처음에는 반대하였으나 회의의 결정 전체를 지지하는 쪽으로 입장을 바꾸었다."],[8,"","좌익은 처음에는 반대하였으나 회의의 결정 ","전체","를 지지하는 쪽으로 입장을 바꾸었다."],[8,"좌익은 처음에는 반대하였으나 회의의 결정 전체를 지지하는 쪽으로 입장을 바꾸었다. 이렇게 신탁 통치 문제를 둘러싸고 좌익과 우익의 대립이 심해졌다.","이 과정에서 일부 ","친일 세력","은 반탁 운동에 참여하며 반공 세력으로 변신하였다."],[8,"좌익은 처음에는 반대하였으나 회의의 결정 전체를 지지하는 쪽으로 입장을 바꾸었다. 이렇게 신탁 통치 문제를 둘러싸고 좌익과 우익의 대립이 심해졌다.","이 과정에서 일부 친일 세력은 반탁 운동에 참여하며 ","반공 세력","으로 변신하였다."],[8,"좌익이 입장을 바꾼 것은 회의 결정에 임시 정부 수립이 함께 들어 있었기 때문이다. 1946년 3월 서울에서 제1차 미·소 공동 위원회가 열렸다.","그러나 ","소련","은 모스크바 회의 결정을 지지하는 단체만 임시 정부 수립 협의에 참여시키자고 하였고, 미국은 참여를 원하는 모든 단체를 받아들이자고 하였다."],[8,"좌익이 입장을 바꾼 것은 회의 결정에 임시 정부 수립이 함께 들어 있었기 때문이다. 1946년 3월 서울에서 제1차 미·소 공동 위원회가 열렸다.","그러나 소련은 모스크바 회의 결정을 ","지지","하는 단체만 임시 정부 수립 협의에 참여시키자고 하였고, 미국은 참여를 원하는 모든 단체를 받아들이자고 하였다."],[8,"좌익이 입장을 바꾼 것은 회의 결정에 임시 정부 수립이 함께 들어 있었기 때문이다. 1946년 3월 서울에서 제1차 미·소 공동 위원회가 열렸다.","그러나 소련은 모스크바 회의 결정을 지지하는 단체만 임시 정부 수립 협의에 참여시키자고 하였고, ","미국","은 참여를 원하는 모든 단체를 받아들이자고 하였다."],[8,"좌익이 입장을 바꾼 것은 회의 결정에 임시 정부 수립이 함께 들어 있었기 때문이다. 1946년 3월 서울에서 제1차 미·소 공동 위원회가 열렸다.","그러나 소련은 모스크바 회의 결정을 지지하는 단체만 임시 정부 수립 협의에 참여시키자고 하였고, 미국은 참여를 원하는 ","모든"," 단체를 받아들이자고 하였다."],[8,"1946년 3월 서울에서 제1차 미·소 공동 위원회가 열렸다. 그러나 소련은 모스크바 회의 결정을 지지하는 단체만 임시 정부 수립 협의에 참여시키자고 하였고, 미국은 참여를 원하는 모든 단체를 받아들이자고 하였다.","결국 합의하지 못한 채 위원회는 ","무기한 휴회","에 들어갔다."],[9,"","미·소 공동 위원회가 멈추자 ","이승만","은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다."],[9,"","미·소 공동 위원회가 멈추자 이승만은 ","정읍"," 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다."],[9,"","미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 ","남한","만이라도 임시 정부를 세워야 한다고 주장하였다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다.","이에 ","여운형","·김규식 등 중도 세력은 좌우 합작 위원회를 만들어 통일 정부를 세우려 하였고, 좌우 합작 7원칙을 발표하였다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다.","이에 여운형·","김규식"," 등 중도 세력은 좌우 합작 위원회를 만들어 통일 정부를 세우려 하였고, 좌우 합작 7원칙을 발표하였다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다.","이에 여운형·김규식 등 ","중도"," 세력은 좌우 합작 위원회를 만들어 통일 정부를 세우려 하였고, 좌우 합작 7원칙을 발표하였다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다.","이에 여운형·김규식 등 중도 세력은 ","좌우 합작"," 위원회를 만들어 통일 정부를 세우려 하였고, (　) 7원칙을 발표하였다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다.","이에 여운형·김규식 등 중도 세력은 좌우 합작 위원회를 만들어 통일 정부를 세우려 하였고, 좌우 합작 ","7원칙","을 발표하였다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다. 이에 여운형·김규식 등 중도 세력은 좌우 합작 위원회를 만들어 통일 정부를 세우려 하였고, 좌우 합작 7원칙을 발표하였다.","그러나 ","토지 개혁","과 친일파 처벌 문제 등에서 좌익과 우익이 모두 반대하였고, 냉전이 깊어지며 미군정이 지지를 거두고 여운형이 암살되면서 좌우 합작 운동은 힘을 잃었다."],[9,"미·소 공동 위원회가 멈추자 이승만은 정읍 발언을 통해 남한만이라도 임시 정부를 세워야 한다고 주장하였다. 이에 여운형·김규식 등 중도 세력은 좌우 합작 위원회를 만들어 통일 정부를 세우려 하였고, 좌우 합작 7원칙을 발표하였다.","그러나 토지 개혁과 ","친일파 처벌"," 문제 등에서 좌익과 우익이 모두 반대하였고, 냉전이 깊어지며 미군정이 지지를 거두고 여운형이 암살되면서 좌우 합작 운동은 힘을 잃었다."],[9,"","제2차 미·소 공동 위원회마저 성과 없이 끝나자 미국은 한국 문제를 ","유엔","에 넘겼다."],[9,"","유엔 총회는 ","인구 비례","에 따른 남북한 총선거를 결정하고 유엔 한국 임시 위원단을 보냈다."],[9,"","유엔 총회는 인구 비례에 따른 ","남북한 총선거","를 결정하고 유엔 한국 임시 위원단을 보냈다."],[9,"유엔 총회는 인구 비례에 따른 남북한 총선거를 결정하고 유엔 한국 임시 위원단을 보냈다.","그러나 소련이 위원단의 북한 방문을 거부하자, 유엔 ","소총회","는 선거가 가능한 지역인 남한에서만 총선거를 실시하기로 하였다."],[9,"유엔 총회는 인구 비례에 따른 남북한 총선거를 결정하고 유엔 한국 임시 위원단을 보냈다.","그러나 소련이 위원단의 북한 방문을 거부하자, 유엔 소총회는 선거가 가능한 지역인 ","남한","에서만 총선거를 실시하기로 하였다."],[9,"","단독 정부 수립이 다가오자 ","김구","와 김규식은 평양으로 가서 북한 지도자들과 남북 협상을 벌이고, 단독 선거 반대와 미·소 양군 철수를 요구하였다."],[9,"","단독 정부 수립이 다가오자 김구와 ","김규식","은 평양으로 가서 북한 지도자들과 남북 협상을 벌이고, 단독 선거 반대와 미·소 양군 철수를 요구하였다."],[9,"","단독 정부 수립이 다가오자 김구와 김규식은 ","평양","으로 가서 북한 지도자들과 남북 협상을 벌이고, 단독 선거 반대와 미·소 양군 철수를 요구하였다."],[9,"","단독 정부 수립이 다가오자 김구와 김규식은 평양으로 가서 북한 지도자들과 ","남북 협상","을 벌이고, 단독 선거 반대와 미·소 양군 철수를 요구하였다."],[9,"","단독 정부 수립이 다가오자 김구와 김규식은 평양으로 가서 북한 지도자들과 남북 협상을 벌이고, ","단독 선거"," 반대와 미·소 양군 철수를 요구하였다."],[9,"","단독 정부 수립이 다가오자 김구와 김규식은 평양으로 가서 북한 지도자들과 남북 협상을 벌이고, 단독 선거 반대와 미·소 양군 ","철수","를 요구하였다."],[9,"","제주도에서는 1947년 ","삼일절"," 기념 대회에서 경찰이 시위 군중에게 총을 쏜 뒤 갈등이 커졌다."],[9,"","1948년 4월 3일 ","단독 선거","에 반대하는 무장봉기가 일어났고, 이를 진압하는 과정에서 많은 주민이 희생되었다."],[9,"제주도에서는 1947년 삼일절 기념 대회에서 경찰이 시위 군중에게 총을 쏜 뒤 갈등이 커졌다. 1948년 4월 3일 단독 선거에 반대하는 무장봉기가 일어났고, 이를 진압하는 과정에서 많은 주민이 희생되었다.","이를 제주 ","4·3"," 사건이라고 한다."],[10,"","","5·10"," 총선거는 보통·평등·직접·비밀의 원칙에 따라 치른 우리 역사 최초의 민주 선거였다."],[10,"","5·10 총선거는 ","보통","·평등·직접·비밀의 원칙에 따라 치른 우리 역사 최초의 민주 선거였다."],[10,"","5·10 총선거는 보통·","평등","·직접·비밀의 원칙에 따라 치른 우리 역사 최초의 민주 선거였다."],[10,"","5·10 총선거는 보통·평등·","직접","·비밀의 원칙에 따라 치른 우리 역사 최초의 민주 선거였다."],[10,"","5·10 총선거는 보통·평등·직접·","비밀","의 원칙에 따라 치른 우리 역사 최초의 민주 선거였다."],[10,"","5·10 총선거는 보통·평등·직접·비밀의 원칙에 따라 치른 우리 역사 ","최초","의 민주 선거였다."],[10,"","김구·김규식 등 남북 협상 세력과 일부 좌익은 선거에 참여하지 않았고, ","제주도","의 두 선거구에서는 선거가 무효가 되었다."],[10,"","총선거로 뽑힌 의원들은 ","제헌 국회","를 구성하고 나라 이름을 대한민국으로 정하였다."],[10,"","총선거로 뽑힌 의원들은 제헌 국회를 구성하고 나라 이름을 ","대한민국","으로 정하였다."],[10,"김구·김규식 등 남북 협상 세력과 일부 좌익은 선거에 참여하지 않았고, 제주도의 두 선거구에서는 선거가 무효가 되었다. 총선거로 뽑힌 의원들은 제헌 국회를 구성하고 나라 이름을 대한민국으로 정하였다.","제헌 국회는 1948년 7월 17일 ","제헌 헌법","을 공포하였다."],[10,"","제헌 헌법은 대한민국이 ","민주 공화국","임을 밝히고, 삼권 분립과 대통령 중심제를 채택하였으며, 대통령은 국회에서 간접 선거로 뽑도록 하였다."],[10,"","제헌 헌법은 대한민국이 민주 공화국임을 밝히고, ","삼권 분립","과 대통령 중심제를 채택하였으며, 대통령은 국회에서 간접 선거로 뽑도록 하였다."],[10,"","제헌 헌법은 대한민국이 민주 공화국임을 밝히고, 삼권 분립과 ","대통령 중심제","를 채택하였으며, 대통령은 국회에서 간접 선거로 뽑도록 하였다."],[10,"","제헌 헌법은 대한민국이 민주 공화국임을 밝히고, 삼권 분립과 대통령 중심제를 채택하였으며, 대통령은 ","국회","에서 간접 선거로 뽑도록 하였다."],[10,"","제헌 헌법은 대한민국이 민주 공화국임을 밝히고, 삼권 분립과 대통령 중심제를 채택하였으며, 대통령은 국회에서 ","간접 선거","로 뽑도록 하였다."],[10,"제헌 국회는 1948년 7월 17일 제헌 헌법을 공포하였다. 제헌 헌법은 대한민국이 민주 공화국임을 밝히고, 삼권 분립과 대통령 중심제를 채택하였으며, 대통령은 국회에서 간접 선거로 뽑도록 하였다.","국회는 ","이승만","을 대통령으로, 이시영을 부통령으로 선출하였다."],[10,"제헌 국회는 1948년 7월 17일 제헌 헌법을 공포하였다. 제헌 헌법은 대한민국이 민주 공화국임을 밝히고, 삼권 분립과 대통령 중심제를 채택하였으며, 대통령은 국회에서 간접 선거로 뽑도록 하였다.","국회는 이승만을 대통령으로, ","이시영","을 부통령으로 선출하였다."],[10,"","1948년 8월 15일 대한민국 정부 수립이 선포되었고, 유엔 총회는 대한민국을 한반도의 유일한 ","합법 정부","로 승인하였다."],[11,"","38도선 북쪽에서는 1946년 ","김일성","을 위원장으로 하는 북조선 임시 인민 위원회가 만들어졌다."],[11,"","38도선 북쪽에서는 1946년 김일성을 위원장으로 하는 북조선 ","임시"," 인민 위원회가 만들어졌다."],[11,"38도선 북쪽에서는 1946년 김일성을 위원장으로 하는 북조선 임시 인민 위원회가 만들어졌다.","이 기구는 토지를 ","무상","으로 몰수하여 (　)으로 분배하는 토지 개혁을 실시하였다."],[11,"38도선 북쪽에서는 1946년 김일성을 위원장으로 하는 북조선 임시 인민 위원회가 만들어졌다. 이 기구는 토지를 무상으로 몰수하여 무상으로 분배하는 토지 개혁을 실시하였다.","그러나 농민은 분배받은 땅을 팔거나 소작을 주거나 담보로 잡힐 수 없어 실제로는 ","경작권","에 가까운 권리만 가졌다."],[11,"38도선 북쪽에서는 1946년 김일성을 위원장으로 하는 북조선 임시 인민 위원회가 만들어졌다. 이 기구는 토지를 무상으로 몰수하여 무상으로 분배하는 토지 개혁을 실시하였다. 그러나 농민은 분배받은 땅을 팔거나 소작을 주거나 담보로 잡힐 수 없어 실제로는 경작권에 가까운 권리만 가졌다.","또 주요 산업과 자원을 ","국유화","하였다."],[11,"","남한에서 정부가 수립되자 북한은 ","최고"," 인민 회의 대의원 선거를 치르고 헌법을 만든 뒤, 김일성을 수상으로 하는 조선 민주주의 인민 공화국 수립을 선포하였다(1948."],[11,"","남한에서 정부가 수립되자 북한은 최고 인민 회의 대의원 선거를 치르고 헌법을 만든 뒤, 김일성을 ","수상","으로 하는 조선 민주주의 인민 공화국 수립을 선포하였다(1948."],[12,"1948년 10월 여수에 있던 군대 일부가 제주 4·3 사건 진압을 위한 출동 명령을 거부하고 봉기하여 여수와 순천을 점령하였다.","이를 ","여수·순천"," 10·19 사건이라고 한다."],[12,"1948년 10월 여수에 있던 군대 일부가 제주 4·3 사건 진압을 위한 출동 명령을 거부하고 봉기하여 여수와 순천을 점령하였다. 이를 여수·순천 10·19 사건이라고 한다. 진압 과정에서 많은 민간인이 희생되었다.","이 사건 뒤 이승만 정부는 ","국가 보안법","을 만들고 국민 보도 연맹을 조직하는 등 반공 체제를 강화하였다."],[12,"1948년 10월 여수에 있던 군대 일부가 제주 4·3 사건 진압을 위한 출동 명령을 거부하고 봉기하여 여수와 순천을 점령하였다. 이를 여수·순천 10·19 사건이라고 한다. 진압 과정에서 많은 민간인이 희생되었다.","이 사건 뒤 이승만 정부는 국가 보안법을 만들고 ","국민 보도"," 연맹을 조직하는 등 반공 체제를 강화하였다."],[12,"1948년 10월 여수에 있던 군대 일부가 제주 4·3 사건 진압을 위한 출동 명령을 거부하고 봉기하여 여수와 순천을 점령하였다. 이를 여수·순천 10·19 사건이라고 한다. 진압 과정에서 많은 민간인이 희생되었다.","이 사건 뒤 이승만 정부는 국가 보안법을 만들고 국민 보도 연맹을 조직하는 등 ","반공"," 체제를 강화하였다."],[12,"","제헌 국회는 일제 강점기에 민족을 배신한 ","친일파","를 처벌하기 위해 반민족 행위 처벌법을 만들고, 국회 안에 반민족 행위 특별 조사 위원회(반민 특위)를 두었다."],[12,"","제헌 국회는 일제 강점기에 민족을 배신한 친일파를 처벌하기 위해 반민족 행위 ","처벌법","을 만들고, 국회 안에 반민족 행위 특별 조사 위원회(반민 특위)를 두었다."],[12,"","제헌 국회는 일제 강점기에 민족을 배신한 친일파를 처벌하기 위해 반민족 행위 처벌법을 만들고, 국회 안에 반민족 행위 특별 조사 위원회(","반민 특위",")를 두었다."],[12,"","반민 특위 소속 국회의원들이 공산당과 내통했다는 혐의로 구속되는 ","국회 프락치"," 사건이 일어났고, 경찰이 반민 특위 사무실을 습격하였다."],[12,"","반민 특위 소속 국회의원들이 공산당과 내통했다는 혐의로 구속되는 국회 프락치 사건이 일어났고, ","경찰","이 반민 특위 사무실을 습격하였다."],[12,"반민 특위 소속 국회의원들이 공산당과 내통했다는 혐의로 구속되는 국회 프락치 사건이 일어났고, 경찰이 반민 특위 사무실을 습격하였다.","이후 법이 고쳐져 활동 기한이 줄었고 결국 법이 ","폐지","되면서 친일파 청산은 이루어지지 못하였다."],[12,"","광복 당시 농민의 대부분은 소작농이었으므로, 농사짓는 사람이 땅을 가져야 한다는 ","경자유전","의 원칙에 따른 농지 개혁 요구가 컸다."],[12,"","제헌 국회는 1949년 ","농지 개혁법","을 만들었고, 정부는 1950년 고친 법에 따라 농지 개혁을 실시하였다."],[12,"","정부는 한 가구가 ","3정보","를 넘는 농지를 가질 수 없게 하고, 그 이상의 농지를 지주에게서 사들이며 대가로 지가 증권을 주었다(유상 매입)."],[12,"","정부는 한 가구가 3정보를 넘는 농지를 가질 수 없게 하고, 그 이상의 농지를 지주에게서 사들이며 대가로 ","지가 증권","을 주었다(유상 매입)."],[12,"","정부는 한 가구가 3정보를 넘는 농지를 가질 수 없게 하고, 그 이상의 농지를 지주에게서 사들이며 대가로 지가 증권을 주었다(","유상 매입",")."],[12,"","농민은 땅값을 나누어 갚는 조건으로 농지를 받았다(","유상 분배",")."],[12,"정부는 한 가구가 3정보를 넘는 농지를 가질 수 없게 하고, 그 이상의 농지를 지주에게서 사들이며 대가로 지가 증권을 주었다(유상 매입). 농민은 땅값을 나누어 갚는 조건으로 농지를 받았다(유상 분배).","그 결과 ","지주·소작제","가 크게 줄고 자작농이 늘었으나, 땅값 상환 부담 때문에 다시 땅을 판 농민도 있었다."],[12,"정부는 한 가구가 3정보를 넘는 농지를 가질 수 없게 하고, 그 이상의 농지를 지주에게서 사들이며 대가로 지가 증권을 주었다(유상 매입). 농민은 땅값을 나누어 갚는 조건으로 농지를 받았다(유상 분배).","그 결과 지주·소작제가 크게 줄고 ","자작농","이 늘었으나, 땅값 상환 부담 때문에 다시 땅을 판 농민도 있었다."],[13,"","북한은 ","소련","과 중국의 지원을 받아 군사력을 키웠고, 중국 내전에 참여했던 조선 의용군도 북한군에 들어왔다."],[13,"","북한은 소련과 ","중국","의 지원을 받아 군사력을 키웠고, (　) 내전에 참여했던 조선 의용군도 북한군에 들어왔다."],[13,"","북한은 소련과 중국의 지원을 받아 군사력을 키웠고, 중국 내전에 참여했던 ","조선 의용군","도 북한군에 들어왔다."],[13,"","소련은 북한의 남침 계획에 ","동의","하였고, 중국은 필요하면 참전하겠다고 약속하였다."],[13,"","소련은 북한의 남침 계획에 동의하였고, 중국은 필요하면 ","참전","하겠다고 약속하였다."],[13,"북한은 소련과 중국의 지원을 받아 군사력을 키웠고, 중국 내전에 참여했던 조선 의용군도 북한군에 들어왔다. 소련은 북한의 남침 계획에 동의하였고, 중국은 필요하면 참전하겠다고 약속하였다.","한편 미국은 ","애치슨 선언","을 통해 태평양 방위선에서 한반도를 제외한다고 밝혔고, 북한은 전쟁이 나도 미국이 개입하지 않을 것이라고 판단하였다."],[13,"북한은 소련과 중국의 지원을 받아 군사력을 키웠고, 중국 내전에 참여했던 조선 의용군도 북한군에 들어왔다. 소련은 북한의 남침 계획에 동의하였고, 중국은 필요하면 참전하겠다고 약속하였다.","한편 미국은 애치슨 선언을 통해 ","태평양 방위선","에서 한반도를 제외한다고 밝혔고, 북한은 전쟁이 나도 미국이 개입하지 않을 것이라고 판단하였다."],[13,"","1950년 6월 25일 북한군이 38도선을 넘어 ","남침","하면서 6·25 전쟁이 일어났다."],[13,"","유엔은 북한을 ","침략자","로 규정하고, 미국을 중심으로 한 유엔군을 보냈다."],[13,"","유엔은 북한을 침략자로 규정하고, 미국을 중심으로 한 ","유엔군","을 보냈다."],[13,"","국군과 유엔군은 ","낙동강"," 부근까지 밀렸으나 인천 상륙 작전으로 전세를 뒤집고 서울을 되찾았으며, 38도선을 넘어 압록강 부근까지 나아갔다."],[13,"","국군과 유엔군은 낙동강 부근까지 밀렸으나 ","인천 상륙"," 작전으로 전세를 뒤집고 서울을 되찾았으며, 38도선을 넘어 압록강 부근까지 나아갔다."],[13,"","국군과 유엔군은 낙동강 부근까지 밀렸으나 인천 상륙 작전으로 전세를 뒤집고 서울을 되찾았으며, 38도선을 넘어 ","압록강"," 부근까지 나아갔다."],[13,"국군과 유엔군은 낙동강 부근까지 밀렸으나 인천 상륙 작전으로 전세를 뒤집고 서울을 되찾았으며, 38도선을 넘어 압록강 부근까지 나아갔다.","그러나 중국군이 전쟁에 뛰어들면서 국군과 유엔군은 다시 서울을 내주고 물러났다(","1·4 후퇴",")."],[13,"국군과 유엔군은 낙동강 부근까지 밀렸으나 인천 상륙 작전으로 전세를 뒤집고 서울을 되찾았으며, 38도선을 넘어 압록강 부근까지 나아갔다. 그러나 중국군이 전쟁에 뛰어들면서 국군과 유엔군은 다시 서울을 내주고 물러났다(1·4 후퇴).","이후 서울을 되찾았으나 전선은 38도선 부근에서 움직이지 않는 ","교착"," 상태에 빠졌다."],[13,"","정전 회담은 ","군사 분계선","을 어디로 정할지와 포로를 어떻게 돌려보낼지를 두고 약 2년 동안 이어졌다."],[13,"","정전 회담은 군사 분계선을 어디로 정할지와 ","포로","를 어떻게 돌려보낼지를 두고 약 2년 동안 이어졌다."],[13,"","정전에 반대한 이승만 정부는 북한으로 가기를 거부한 ","반공 포로","를 석방하기도 하였다."],[13,"","1953년 7월 27일 마침내 ","정전 협정","이 맺어져 전투가 멈추었고, 휴전선 주변에는 비무장 지대(DMZ)가 설치되었다."],[13,"","1953년 7월 27일 마침내 정전 협정이 맺어져 전투가 멈추었고, 휴전선 주변에는 ","비무장 지대","(DMZ)가 설치되었다."],[13,"정전에 반대한 이승만 정부는 북한으로 가기를 거부한 반공 포로를 석방하기도 하였다. 1953년 7월 27일 마침내 정전 협정이 맺어져 전투가 멈추었고, 휴전선 주변에는 비무장 지대(DMZ)가 설치되었다.","같은 해 한국과 미국은 한·미 ","상호 방위"," 조약을 맺었다."],[14,"","6·25 전쟁으로 수많은 사람이 죽거나 다쳤고, 가족과 헤어진 ","이산가족","과 부모를 잃은 전쟁고아가 생겼다."],[14,"","6·25 전쟁으로 수많은 사람이 죽거나 다쳤고, 가족과 헤어진 이산가족과 부모를 잃은 ","전쟁고아","가 생겼다."],[14,"공장과 도로, 농경지도 크게 파괴되었다. 전쟁을 거치며 남북의 적대감은 깊어졌고, 양쪽 정권은 이를 권력 강화에 이용하였다.","이렇게 ","분단","은 더욱 굳어졌다."],[14,"","전쟁 뒤 한·미 ","상호 방위"," 조약에 따라 미군이 남한에 계속 머물렀고, 미국은 동아시아에서 영향력을 키웠다."],[14,"","","일본","은 전쟁 물자를 수출하며 경제를 되살리고 아시아의 반공 거점이 되었다."],[14,"","일본은 전쟁 물자를 수출하며 경제를 되살리고 아시아의 ","반공 거점","이 되었다."],[14,"전쟁 뒤 한·미 상호 방위 조약에 따라 미군이 남한에 계속 머물렀고, 미국은 동아시아에서 영향력을 키웠다. 일본은 전쟁 물자를 수출하며 경제를 되살리고 아시아의 반공 거점이 되었다.","북한에서는 ","중국","의 영향력이 커졌다."],[14,"","피란과 남성의 전쟁 동원으로 마을과 ","대가족"," 공동체가 무너지고, 생계를 책임지게 된 여성의 역할이 커졌다."],[14,"","피란과 남성의 전쟁 동원으로 마을과 대가족 공동체가 무너지고, 생계를 책임지게 된 ","여성","의 역할이 커졌다."],[14,"북한에서는 중국의 영향력이 커졌다. 피란과 남성의 전쟁 동원으로 마을과 대가족 공동체가 무너지고, 생계를 책임지게 된 여성의 역할이 커졌다.","또 미군을 통해 미국의 ","대중문화","가 빠르게 들어왔다."],[15,"","국회에서 대통령을 뽑는 간선제로는 다시 당선되기 어렵다고 본 이승만은 ","자유당","을 만들고, 국민이 대통령을 직접 뽑는 직선제로 헌법을 바꾸려 하였다."],[15,"","국회에서 대통령을 뽑는 간선제로는 다시 당선되기 어렵다고 본 이승만은 자유당을 만들고, 국민이 대통령을 직접 뽑는 ","직선제","로 헌법을 바꾸려 하였다."],[15,"","국회가 정부의 개헌안을 부결하고 오히려 ","내각제","를 추진하자, 정부는 계엄령을 선포하고 야당 의원들을 압박하였다."],[15,"","국회가 정부의 개헌안을 부결하고 오히려 내각제를 추진하자, 정부는 ","계엄령","을 선포하고 야당 의원들을 압박하였다."],[15,"국회가 정부의 개헌안을 부결하고 오히려 내각제를 추진하자, 정부는 계엄령을 선포하고 야당 의원들을 압박하였다.","결국 군인과 경찰이 국회를 둘러싼 가운데 ","기립 표결","로 대통령 직선제 개헌안이 통과되었는데, 이를 발췌 개헌이라고 한다(1952)."],[15,"국회가 정부의 개헌안을 부결하고 오히려 내각제를 추진하자, 정부는 계엄령을 선포하고 야당 의원들을 압박하였다.","결국 군인과 경찰이 국회를 둘러싼 가운데 기립 표결로 대통령 직선제 개헌안이 통과되었는데, 이를 ","발췌 개헌","이라고 한다(1952)."],[15,"","1954년 이승만 정부는 당시 대통령에게 ","중임 제한","을 적용하지 않는 개헌안을 국회에 냈다."],[15,"","개헌에 필요한 찬성표에서 ","한 표","가 모자라 부결되었으나, 여당은 반올림 논리를 내세워 통과되었다고 선언하였다."],[15,"","개헌에 필요한 찬성표에서 한 표가 모자라 부결되었으나, 여당은 ","반올림"," 논리를 내세워 통과되었다고 선언하였다."],[15,"1954년 이승만 정부는 당시 대통령에게 중임 제한을 적용하지 않는 개헌안을 국회에 냈다. 개헌에 필요한 찬성표에서 한 표가 모자라 부결되었으나, 여당은 반올림 논리를 내세워 통과되었다고 선언하였다.","이를 ","사사오입 개헌","이라고 한다."],[15,"","대통령 선거에서 많은 표를 얻으며 이승만의 경쟁자로 떠오른 ","조봉암","은 평화 통일을 주장하며 진보당을 만들었다."],[15,"","대통령 선거에서 많은 표를 얻으며 이승만의 경쟁자로 떠오른 조봉암은 ","평화 통일","을 주장하며 진보당을 만들었다."],[15,"","대통령 선거에서 많은 표를 얻으며 이승만의 경쟁자로 떠오른 조봉암은 평화 통일을 주장하며 ","진보당","을 만들었다."],[15,"","이승만 정부는 조봉암을 ","간첩"," 혐의로 몰아 처형하고 진보당을 해체하였다(진보당 사건)."],[15,"","이승만 정부는 조봉암을 간첩 혐의로 몰아 처형하고 진보당을 해체하였다(","진보당 사건",")."],[15,"이승만 정부는 조봉암을 간첩 혐의로 몰아 처형하고 진보당을 해체하였다(진보당 사건).","또 ","국민반","을 통해 주민을 감시하고 동원하였으며, 국가 보안법을 고치고 정부를 비판하던 경향신문을 폐간하는 등 반대 세력을 억눌렀다."],[15,"이승만 정부는 조봉암을 간첩 혐의로 몰아 처형하고 진보당을 해체하였다(진보당 사건).","또 국민반을 통해 주민을 감시하고 동원하였으며, ","국가 보안법","을 고치고 정부를 비판하던 경향신문을 폐간하는 등 반대 세력을 억눌렀다."],[15,"이승만 정부는 조봉암을 간첩 혐의로 몰아 처형하고 진보당을 해체하였다(진보당 사건).","또 국민반을 통해 주민을 감시하고 동원하였으며, 국가 보안법을 고치고 정부를 비판하던 ","경향신문","을 폐간하는 등 반대 세력을 억눌렀다."],[16,"","이승만 정부는 전쟁 피해를 복구할 자금을 마련하기 위해 옛 일본인 소유였던 ","귀속 재산","을 민간에 팔았다."],[16,"이승만 정부는 전쟁 피해를 복구할 자금을 마련하기 위해 옛 일본인 소유였던 귀속 재산을 민간에 팔았다.","이 과정에서 일부 기업에 혜택이 몰리면서 ","정경 유착","과 독과점 문제가 나타났다."],[16,"이승만 정부는 전쟁 피해를 복구할 자금을 마련하기 위해 옛 일본인 소유였던 귀속 재산을 민간에 팔았다.","이 과정에서 일부 기업에 혜택이 몰리면서 정경 유착과 ","독과점"," 문제가 나타났다."],[16,"이승만 정부는 전쟁 피해를 복구할 자금을 마련하기 위해 옛 일본인 소유였던 귀속 재산을 민간에 팔았다. 이 과정에서 일부 기업에 혜택이 몰리면서 정경 유착과 독과점 문제가 나타났다.","전후 복구에는 미국의 ","원조","가 큰 힘이 되었다."],[16,"","미국이 보낸 밀·원당·면화 등을 가공하는 ","제분","·제당·면방직 산업이 크게 성장하였는데, 이를 삼백 산업이라고 한다."],[16,"","미국이 보낸 밀·원당·면화 등을 가공하는 제분·","제당","·면방직 산업이 크게 성장하였는데, 이를 삼백 산업이라고 한다."],[16,"","미국이 보낸 밀·원당·면화 등을 가공하는 제분·제당·","면방직"," 산업이 크게 성장하였는데, 이를 삼백 산업이라고 한다."],[16,"","미국이 보낸 밀·원당·면화 등을 가공하는 제분·제당·면방직 산업이 크게 성장하였는데, 이를 ","삼백 산업","이라고 한다."],[16,"","1950년대 말에는 미국의 ","무상 원조","가 줄고 갚아야 하는 유상 차관으로 바뀌면서 원조에 기대던 한국 경제가 어려워졌다."],[16,"","1950년대 말에는 미국의 무상 원조가 줄고 갚아야 하는 ","유상 차관","으로 바뀌면서 원조에 기대던 한국 경제가 어려워졌다."],[16,"","북한에서는 전쟁 뒤 ","김일성","이 반대 세력을 숙청하고 1인 독재 체제를 강화하였다."],[16,"","북한에서는 전쟁 뒤 김일성이 반대 세력을 ","숙청","하고 1인 독재 체제를 강화하였다."],[16,"","북한에서는 전쟁 뒤 김일성이 반대 세력을 숙청하고 ","1인 독재"," 체제를 강화하였다."],[16,"","북한은 소련과 중국 등의 원조를 받아 전후 복구 ","3개년"," 계획과 경제 개발 5개년 계획을 추진하였다."],[16,"","북한은 소련과 중국 등의 원조를 받아 전후 복구 3개년 계획과 경제 개발 ","5개년"," 계획을 추진하였다."],[16,"","1956년부터는 대중의 노동력을 집중적으로 동원하는 ","천리마 운동","을 벌였으나, 자본 투자와 기술 혁신이 부족하여 한계가 있었다."],[16,"1956년부터는 대중의 노동력을 집중적으로 동원하는 천리마 운동을 벌였으나, 자본 투자와 기술 혁신이 부족하여 한계가 있었다.","또 농지를 ","협동조합"," 소유로 바꾸고 개인 상공업도 (　)으로 전환하였다."],[17,"","1960년 3월 정부통령 선거를 앞두고, 고령인 이승만이 물러날 경우 대통령직을 이을 부통령 자리에 ","이기붕","을 당선시키려고 자유당 정권은 조직적인 부정 선거를 저질렀다."],[17,"","1960년 3월 정부통령 선거를 앞두고, 고령인 이승만이 물러날 경우 대통령직을 이을 부통령 자리에 이기붕을 당선시키려고 ","자유당"," 정권은 조직적인 부정 선거를 저질렀다."],[17,"1960년 3월 정부통령 선거를 앞두고, 고령인 이승만이 물러날 경우 대통령직을 이을 부통령 자리에 이기붕을 당선시키려고 자유당 정권은 조직적인 부정 선거를 저질렀다.","이를 ","3·15"," 부정 선거라고 한다."],[17,"","선거 전인 2월 28일 ","대구","에서 고등학생들이 시위를 벌였고, 학생 시위는 전국으로 퍼졌다."],[17,"","선거 전인 2월 28일 대구에서 ","고등학생","들이 시위를 벌였고, 학생 시위는 전국으로 퍼졌다."],[17,"","선거 당일 ","마산","에서는 부정 선거에 항의하는 시위대에 경찰이 총을 쏘아 사상자가 생겼다."],[17,"","4월 11일 시위에 참여했다가 실종된 ","김주열"," 학생이 최루탄에 맞아 숨진 채 마산 앞바다에서 발견되면서 시위는 더욱 거세졌다."],[17,"","","대학교수","들도 시국 선언을 발표하며 대통령의 퇴진을 요구하였고, 결국 4월 26일 이승만은 대통령직에서 물러났다."],[17,"","대학교수들도 ","시국 선언","을 발표하며 대통령의 퇴진을 요구하였고, 결국 4월 26일 이승만은 대통령직에서 물러났다."],[17,"","","4·19 혁명","은 학생과 시민의 힘으로 독재 정권을 무너뜨린 민주 혁명이었다."],[17,"","4·19 혁명은 학생과 시민의 힘으로 독재 정권을 무너뜨린 ","민주 혁명","이었다."],[17,"","이승만이 물러난 뒤 ","허정"," 과도 정부 아래에서 헌법이 바뀌어 국회를 두 개의 원으로 나누는 양원제와 국무총리와 내각이 나라를 이끄는 내각 책임제가 채택되었다."],[17,"","이승만이 물러난 뒤 허정 과도 정부 아래에서 헌법이 바뀌어 국회를 두 개의 원으로 나누는 ","양원제","와 국무총리와 내각이 나라를 이끄는 내각 책임제가 채택되었다."],[17,"","이승만이 물러난 뒤 허정 과도 정부 아래에서 헌법이 바뀌어 국회를 두 개의 원으로 나누는 양원제와 국무총리와 내각이 나라를 이끄는 ","내각 책임제","가 채택되었다."],[17,"이승만이 물러난 뒤 허정 과도 정부 아래에서 헌법이 바뀌어 국회를 두 개의 원으로 나누는 양원제와 국무총리와 내각이 나라를 이끄는 내각 책임제가 채택되었다.","이어 ","윤보선","이 대통령, 장면이 국무총리가 되어 장면 내각이 출범하였다."],[17,"이승만이 물러난 뒤 허정 과도 정부 아래에서 헌법이 바뀌어 국회를 두 개의 원으로 나누는 양원제와 국무총리와 내각이 나라를 이끄는 내각 책임제가 채택되었다.","이어 윤보선이 대통령, ","장면","이 국무총리가 되어 (　) 내각이 출범하였다."],[17,"","장면 내각은 ","지방 자치제","를 실시하고 경제 개발 5개년 계획을 마련하였으나, 부정 선거 책임자 처벌과 사회의 개혁 요구에 충분히 대응하지 못하였다."],[17,"","장면 내각은 지방 자치제를 실시하고 경제 개발 ","5개년"," 계획을 마련하였으나, 부정 선거 책임자 처벌과 사회의 개혁 요구에 충분히 대응하지 못하였다."],[18,"","1961년 5월 16일 ","박정희"," 등 일부 군인은 사회 혼란을 수습한다는 구실로 권력을 장악하였다(5·16 군사 정변)."],[18,"","1961년 5월 16일 박정희 등 일부 군인은 사회 혼란을 수습한다는 구실로 권력을 장악하였다(","5·16"," 군사 정변)."],[18,"","군부는 ","국가 재건"," 최고 회의를 만들어 입법·사법·행정권을 모두 장악하고, 비상계엄을 선포하여 정치 활동과 언론을 통제하였으며, 중앙정보부를 설치하였다."],[18,"","군부는 국가 재건 최고 회의를 만들어 입법·사법·행정권을 모두 장악하고, 비상계엄을 선포하여 정치 활동과 언론을 통제하였으며, ","중앙정보부","를 설치하였다."],[18,"군부는 국가 재건 최고 회의를 만들어 입법·사법·행정권을 모두 장악하고, 비상계엄을 선포하여 정치 활동과 언론을 통제하였으며, 중앙정보부를 설치하였다.","이후 헌법을 고쳐 ","대통령 중심제","와 단원제 국회로 바꾸었고, 군에서 물러난 박정희는 민주 공화당 후보로 1963년 대통령 선거에서 당선되었다."],[18,"군부는 국가 재건 최고 회의를 만들어 입법·사법·행정권을 모두 장악하고, 비상계엄을 선포하여 정치 활동과 언론을 통제하였으며, 중앙정보부를 설치하였다.","이후 헌법을 고쳐 대통령 중심제와 ","단원제"," 국회로 바꾸었고, 군에서 물러난 박정희는 민주 공화당 후보로 1963년 대통령 선거에서 당선되었다."],[18,"군부는 국가 재건 최고 회의를 만들어 입법·사법·행정권을 모두 장악하고, 비상계엄을 선포하여 정치 활동과 언론을 통제하였으며, 중앙정보부를 설치하였다.","이후 헌법을 고쳐 대통령 중심제와 단원제 국회로 바꾸었고, 군에서 물러난 박정희는 ","민주 공화당"," 후보로 1963년 대통령 선거에서 당선되었다."],[18,"박정희 정부는 경제 개발 자금을 마련하기 위해 일본과의 국교 정상화를 서둘렀고, 미국도 한·미·일 협력을 강화하기 위해 이를 바랐다.","그러나 식민 지배에 대한 배상과 사과가 충분하지 않은 채 회담이 진행되자 학생들은 ","6·3 시위","를 벌여 반대하였다."],[18,"","정부는 계엄령으로 시위를 누르고 1965년 ","한·일 협정","을 맺었다."],[18,"","박정희 정부는 미국의 요청으로 ","베트남 전쟁","에 국군을 파병하였다."],[18,"정부는 계엄령으로 시위를 누르고 1965년 한·일 협정을 맺었다. 박정희 정부는 미국의 요청으로 베트남 전쟁에 국군을 파병하였다.","그 대가로 미국은 ","브라운 각서","를 통해 국군의 현대화와 경제 지원을 약속하였고, 군인들의 송금과 물자 수출, 건설 사업 등으로 많은 외화를 벌어들였다."],[18,"박정희 정부는 미국의 요청으로 베트남 전쟁에 국군을 파병하였다. 그 대가로 미국은 브라운 각서를 통해 국군의 현대화와 경제 지원을 약속하였고, 군인들의 송금과 물자 수출, 건설 사업 등으로 많은 외화를 벌어들였다.","그러나 많은 군인이 희생되고 ","고엽제"," 피해를 입었으며, 베트남 민간인 희생과 라이따이한 문제도 남았다."],[18,"박정희 정부는 미국의 요청으로 베트남 전쟁에 국군을 파병하였다. 그 대가로 미국은 브라운 각서를 통해 국군의 현대화와 경제 지원을 약속하였고, 군인들의 송금과 물자 수출, 건설 사업 등으로 많은 외화를 벌어들였다.","그러나 많은 군인이 희생되고 고엽제 피해를 입었으며, 베트남 민간인 희생과 ","라이따이한"," 문제도 남았다."],[18,"","북한의 무력 도발이 이어지자 정부는 ","향토 예비군","을 창설하고 학생 군사 교육과 반공 교육을 강화하였다."],[18,"","1969년에는 대통령이 세 번 연속 할 수 있도록 하는 ","3선 개헌","을 강행하였다."],[19,"","1969년 미국은 ","닉슨 독트린","을 발표하여 아시아 문제에 직접 개입하지 않겠다는 뜻을 밝혔고, 주한 미군 일부를 철수하였다."],[19,"","1969년 미국은 닉슨 독트린을 발표하여 아시아 문제에 직접 개입하지 않겠다는 뜻을 밝혔고, ","주한 미군"," 일부를 철수하였다."],[19,"","냉전이 누그러지는 가운데 남북은 1972년 7월 ","자주","·평화·민족 대단결의 통일 원칙을 담은 7·4 남북 공동 성명을 발표하였다."],[19,"","냉전이 누그러지는 가운데 남북은 1972년 7월 자주·","평화","·민족 대단결의 통일 원칙을 담은 7·4 남북 공동 성명을 발표하였다."],[19,"","냉전이 누그러지는 가운데 남북은 1972년 7월 자주·평화·","민족 대단결","의 통일 원칙을 담은 7·4 남북 공동 성명을 발표하였다."],[19,"","냉전이 누그러지는 가운데 남북은 1972년 7월 자주·평화·민족 대단결의 통일 원칙을 담은 ","7·4"," 남북 공동 성명을 발표하였다."],[19,"냉전이 누그러지는 가운데 남북은 1972년 7월 자주·평화·민족 대단결의 통일 원칙을 담은 7·4 남북 공동 성명을 발표하였다.","그러나 같은 해 10월 박정희는 비상계엄을 선포하고 국회를 해산한 뒤 헌법을 바꾸었다(","10월 유신",")."],[19,"","유신 헌법에 따라 대통령은 ","통일 주체"," 국민회의에서 간접 선거로 뽑혔고, 임기는 6년이며 중임 횟수에 제한이 없었다."],[19,"","유신 헌법에 따라 대통령은 통일 주체 국민회의에서 ","간접 선거","로 뽑혔고, 임기는 6년이며 중임 횟수에 제한이 없었다."],[19,"","유신 헌법에 따라 대통령은 통일 주체 국민회의에서 간접 선거로 뽑혔고, 임기는 ","6년","이며 중임 횟수에 제한이 없었다."],[19,"","유신 헌법에 따라 대통령은 통일 주체 국민회의에서 간접 선거로 뽑혔고, 임기는 6년이며 ","중임"," 횟수에 제한이 없었다."],[19,"","대통령은 국회의원 ","3분의 1","을 추천하고 국회를 해산할 수 있었으며, 법관 인사권과 국민의 기본권을 제한할 수 있는 긴급 조치권까지 가져 삼권 분립이 무너졌다."],[19,"","대통령은 국회의원 3분의 1을 추천하고 국회를 해산할 수 있었으며, 법관 인사권과 국민의 기본권을 제한할 수 있는 ","긴급 조치권","까지 가져 삼권 분립이 무너졌다."],[19,"","유신 체제에 맞서 ","장준하"," 등은 개헌 청원 100만 인 서명 운동을 벌였고, 정부는 긴급 조치로 이를 억눌렀다."],[19,"","유신 체제에 맞서 장준하 등은 개헌 청원 ","100만 인"," 서명 운동을 벌였고, 정부는 긴급 조치로 이를 억눌렀다."],[19,"","유신 체제에 맞서 장준하 등은 개헌 청원 100만 인 서명 운동을 벌였고, 정부는 ","긴급 조치","로 이를 억눌렀다."],[19,"","1975년에는 2차 ","인혁당"," 사건을 조작하여 8명을 사형에 처하였다."],[19,"","1976년에는 ","함석헌","·김대중 등이 명동 성당에서 3·1 민주 구국 선언을 발표하였고, 종교계와 언론계에서도 저항이 이어졌다."],[19,"","1976년에는 함석헌·","김대중"," 등이 명동 성당에서 3·1 민주 구국 선언을 발표하였고, 종교계와 언론계에서도 저항이 이어졌다."],[19,"","1976년에는 함석헌·김대중 등이 ","명동 성당","에서 3·1 민주 구국 선언을 발표하였고, 종교계와 언론계에서도 저항이 이어졌다."],[19,"","1976년에는 함석헌·김대중 등이 명동 성당에서 3·1 ","민주 구국"," 선언을 발표하였고, 종교계와 언론계에서도 저항이 이어졌다."],[19,"","1979년 회사의 부당한 폐업에 항의하던 ","YH 무역"," 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 김영삼이 국회의원직에서 제명되었다."],[19,"","1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 ","신민당"," 당사에서 농성하다 강제로 진압되었고, 이에 항의한 (　) 총재 김영삼이 국회의원직에서 제명되었다."],[19,"","1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 ","김영삼","이 국회의원직에서 제명되었다."],[19,"","1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 김영삼이 국회의원직에서 ","제명","되었다."],[19,"1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 김영삼이 국회의원직에서 제명되었다.","이에 분노한 ","부산","과 마산의 학생과 시민들은 유신 철폐와 독재 타도를 외치며 부·마 민주 항쟁을 일으켰다."],[19,"1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 김영삼이 국회의원직에서 제명되었다.","이에 분노한 부산과 ","마산","의 학생과 시민들은 유신 철폐와 독재 타도를 외치며 부·마 민주 항쟁을 일으켰다."],[19,"1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 김영삼이 국회의원직에서 제명되었다.","이에 분노한 부산과 마산의 학생과 시민들은 ","유신 철폐","와 독재 타도를 외치며 부·마 민주 항쟁을 일으켰다."],[19,"1979년 회사의 부당한 폐업에 항의하던 YH 무역 노동자들이 신민당 당사에서 농성하다 강제로 진압되었고, 이에 항의한 신민당 총재 김영삼이 국회의원직에서 제명되었다.","이에 분노한 부산과 마산의 학생과 시민들은 유신 철폐와 독재 타도를 외치며 ","부·마"," 민주 항쟁을 일으켰다."],[19,"","시위 진압을 둘러싸고 정권 안에서 갈등이 생긴 가운데, 10월 26일 ","중앙정보부장"," 김재규가 박정희를 살해하면서 유신 체제는 막을 내렸다(10·26 사태)."],[19,"","시위 진압을 둘러싸고 정권 안에서 갈등이 생긴 가운데, 10월 26일 중앙정보부장 ","김재규","가 박정희를 살해하면서 유신 체제는 막을 내렸다(10·26 사태)."],[19,"","시위 진압을 둘러싸고 정권 안에서 갈등이 생긴 가운데, 10월 26일 중앙정보부장 김재규가 박정희를 살해하면서 유신 체제는 막을 내렸다(","10·26"," 사태)."]]};</script>
 <script>
-{
-const DAYS=['월','화','수','목','금'],P=9,DKEY='iasa2.draft.v1',SKEY='iasa2.sem';
-const SUBJ={1:["문학","화법과 작문","경제","세계지리","Public Speaking and Presentation","영미문화탐구","생활스포츠","확률과 통계","(AP) 미적분학Ⅰ","(AP) 일반물리학Ⅰ","(AP) 일반물리학실험Ⅰ","물리학Ⅲ","(AP) 일반화학Ⅰ","(AP) 일반화학실험Ⅰ","생활속의화학","일반생명과학Ⅰ","생명과학실험Ⅰ","일반지구과학Ⅰ","알고리즘","창의적 디자인Ⅰ","사회문제와 인문학적 상상력","생활속의 공학","과학문명사","미래주제연구","생활속의 데이터 분석"],
-2:["논리적글쓰기","발표와 토론","법과정치","한국지리","고급영어토론","고급영어작문","단체운동","(AP) 미적분학Ⅱ","정수론","(AP) 일반물리학Ⅱ","(AP) 일반물리학실험Ⅱ","(AP) 일반화학Ⅱ","(AP) 일반화학실험Ⅱ","(AP) 일반생물학","생명과학실험Ⅱ","일반지구과학Ⅱ","(AP) 프로그래밍과문제해결","아티언스Ⅰ(필수)","물상과학과 융합","아름다운 바이오화학","융합@수학Ⅰ","인공지능과 미래사회"]};
-const EXTRA=['창체','동아리','SA'];
-/* 원래 사이트의 Materialize lighten-3 17색 + 추가 색(blue-grey·grey lighten-3, accent-1 16색) */
-const PALETTE=['#ef9a9a','#f48fb1','#ce93d8','#80cbc4','#ffcc80','#9fa8da','#80deea','#c5e1a5','#e6ee9c','#ffe082','#bcaaa4','#81d4fa','#ffab91','#a5d6a7','#b39ddb','#fff59d','#90caf9',
- '#b0bec5','#d6d6d6','#ff8a80','#ff80ab','#ea80fc','#b388ff','#8c9eff','#82b1ff','#80d8ff','#84ffff','#a7ffeb','#b9f6ca','#ccff90','#f4ff81','#ffff8d','#ffe57f','#ffd180','#ff9e80'];
-const NAMES=["김지아","서하은","이채원","김건우","김규완","김준수","김지석","문성현","박슬우","심하빈","왕재빈","임세인","정우석","최준혁","한지원","허주원","이서인","이예소","황수정","김민준","김윤성","김재희","노현서","민지훈","박준서","박준우","서룩","유선우","유승호","이정민","이제현","최윤호","강도윤","김민찬","김세훈","김승윤","박연우","오지환","유현우","이영렬","이은찬","이하율","이현빈","이현성","임호진","장준호","조성환","하예닮","홍리우","김민준","류형준","민지환","손성연","송영찬","송재원","이민재","이성후","이희도","전원상","정한경","조성민","조은찬","지윤상","홍채혁","황태성","박수민","박예은","이지우","김윤혁","김태겸","문은빈","방현식","심한준","이강민","이준성","이태규","이태환","이희중","조유강","최윤제","하승우"];
-
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const clone=o=>JSON.parse(JSON.stringify(o));
-const empty=()=>Array.from({length:5},()=>Array(P).fill(''));
-
-function defaultData(){
-  const cnt={},seen={};NAMES.forEach(n=>cnt[n]=(cnt[n]||0)+1);
-  return {version:1,extraSubjects:{1:[],2:[]},students:NAMES.map((n,i)=>{let name=n;if(cnt[n]>1){seen[n]=(seen[n]||0)+1;name=n+' ('+seen[n]+')'}return{id:'s'+String(i+1).padStart(2,'0'),name}}),timetable:{1:{},2:{}}};
+(function(){
+var DATA=window.__HSDATA;
+var S=DATA.S,C=DATA.C.map(function(c,i){return{i:i,s:c[0],x:c[1],b:c[2],a:c[3],f:c[4]}});
+var $=function(i){return document.getElementById(i)};
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var ST=ld("hsw_status_v1",{});function key(c){return c.s+"|"+c.b+"|"+c.a}
+var mode="mem",queue=[],pend=[],n=0,cur=null,locked=false,stats0={ok:0,no:0};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function norm(x){return x.replace(/[\s·.,()\-]/g,"").toLowerCase()}
+(function(){var h='<option value="">전체 단원</option>';S.forEach(function(s,i){h+='<option value="'+i+'">'+s[0]+'</option>'});$("sec").innerHTML=h})();
+document.querySelectorAll("#modes button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#modes button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");mode=b.dataset.m;if(cur)render()}});
+function stat(){var r=0,w=0;C.forEach(function(c){var v=ST[key(c)];if(v==="r")r++;else if(v==="w")w++});
+ $("stat").innerHTML="<span>전체 <b>"+C.length+"</b></span><span>외움 <b style='color:var(--ok)'>"+r+"</b></span><span>틀림 <b style='color:var(--no)'>"+w+"</b></span><span>남은 카드 <b>"+(cur?queue.length+pend.length+1:0)+"</b></span>";
+ $("bar").style.width=(r/C.length*100)+"%"}
+function start(){
+ var f=$("sec").value,onlyW=$("pool").value==="wrong";
+ var p=C.filter(function(c){return(f===""||c.s==+f)&&(!onlyW||ST[key(c)]!=="r")});
+ if($("ord").value==="rand")shuffle(p);
+ queue=p.slice();pend=[];n=0;stats0={ok:0,no:0};
+ if(!p.length){$("stage").innerHTML="";var e=el("div","card end");e.appendChild(el("div","big",onlyW?"틀린·안 푼 카드가 없어요 🎉":"카드가 없어요"));$("stage").appendChild(e);cur=null;stat();return}
+ next();
 }
-function normalize(d){
-  if(!d||!Array.isArray(d.students))throw new Error('형식 오류');
-  d.timetable=d.timetable||{};d.timetable[1]=d.timetable[1]||{};d.timetable[2]=d.timetable[2]||{};
-  d.extraSubjects=d.extraSubjects||{};d.extraSubjects[1]=d.extraSubjects[1]||[];d.extraSubjects[2]=d.extraSubjects[2]||[];
-  d.students=d.students.filter(s=>s&&s.id).map(s=>({id:String(s.id),name:String(s.name||s.id)}));
-  return d;
+function next(){
+ if(!queue.length&&!pend.length){finish();return}
+ n++;var k=-1;pend.forEach(function(x,i){if(x.due<=n&&(k<0||x.due<pend[k].due))k=i});
+ if(k<0&&!queue.length)pend.forEach(function(x,i){if(k<0||x.due<pend[k].due)k=i});
+ cur=k>=0?pend.splice(k,1)[0].c:queue.shift();locked=false;render();stat();
+}
+function finish(){cur=null;$("stage").textContent="";var e=el("div","card end");e.appendChild(el("div","big","한 바퀴 끝!"));
+ e.appendChild(el("div",null,"이번에 맞힘 "+stats0.ok+" · 틀림 "+stats0.no));e.appendChild(el("div","note","틀린 카드는 「틀린·안 푼 것만」으로 다시 볼 수 있어요."));$("stage").appendChild(e);stat()}
+function mark(ok){
+ ST[key(cur)]=ok?"r":"w";sv("hsw_status_v1",ST);if(ok)stats0.ok++;else stats0.no++;
+ if(!ok)queue.push(cur); // 틀리면 맨 뒤로 보내 계속 쌓음
+}
+function qnode(){var q=el("div","q");if(cur.x){q.appendChild(el("div","ctx",cur.x))}q.appendChild(document.createTextNode(cur.b));var bl=el("span","blank",cur.a);q.appendChild(bl);q.appendChild(document.createTextNode(cur.f));return{q:q,bl:bl}}
+function cardBox(){var c=el("div","card"),m=el("div","meta");m.appendChild(el("span",null,S[cur.s][0]));m.appendChild(el("span",null,S[cur.s][1]));c.appendChild(m);return c}
+function distract(){
+ var pool=[],seen={};seen[norm(cur.a)]=1;
+ [0,-1,1,-2,2,-3,3].forEach(function(d){C.forEach(function(c){if(c.s===cur.s+d&&!seen[norm(c.a)]){seen[norm(c.a)]=1;pool.push({a:c.a,d:Math.abs(d)})}})});
+ var near=shuffle(pool.filter(function(x){return x.d===0})),far=shuffle(pool.filter(function(x){return x.d>0}));
+ return near.concat(far).slice(0,3).map(function(x){return x.a});
+}
+function render(){
+ var st=$("stage");st.textContent="";var box=cardBox(),qq=qnode();box.appendChild(qq.q);st.appendChild(box);
+ if(mode==="mem"){
+  box.classList.add("flip");var h=el("div","hint","카드를 눌러 정답 확인 (스페이스)");box.appendChild(h);
+  var act=el("div","act hid"),bn=el("button","no","모르겠어요"),by=el("button","ok","알아요");act.appendChild(bn);act.appendChild(by);st.appendChild(act);
+  var show=function(){qq.bl.classList.add("show");h.textContent="";act.classList.remove("hid");locked=true};
+  box.onclick=function(){if(!locked)show()};
+  bn.onclick=function(){mark(false);next()};by.onclick=function(){mark(true);next()};
+  cur._show=show;cur._ok=function(){by.click()};cur._no=function(){bn.click()};
+ }else if(mode==="mc"){
+  var opts=shuffle([cur.a].concat(distract())),ch=el("div","choices");
+  opts.forEach(function(o,i){var b=el("button");b.appendChild(el("span","n",String(i+1)));b.appendChild(document.createTextNode(o));
+   b.onclick=function(){if(locked)return;locked=true;var ok=o===cur.a;qq.bl.classList.add("show");if(!ok)qq.bl.classList.add("wrong");
+    ch.querySelectorAll("button").forEach(function(x,j){if(opts[j]===cur.a)x.classList.add("ok")});if(!ok)b.classList.add("no");
+    mark(ok);setTimeout(next,ok?650:1600)};ch.appendChild(b)});
+  st.appendChild(ch);cur._pick=function(i){var b=ch.querySelectorAll("button")[i];if(b)b.click()};
+ }else{
+  var f=el("form","spell"),inp=el("input");inp.placeholder="빈칸에 들어갈 말";inp.autocomplete="off";var sb=el("button",null,"확인");sb.type="submit";f.appendChild(inp);f.appendChild(sb);
+  var res=el("div","res");st.appendChild(f);st.appendChild(res);
+  f.onsubmit=function(e){e.preventDefault();if(locked){next();return}var v=inp.value.trim();if(!v)return;locked=true;
+   var ok=norm(v)===norm(cur.a);qq.bl.classList.add("show");if(!ok)qq.bl.classList.add("wrong");
+   res.className="res "+(ok?"ok":"no");res.textContent=ok?"정답!":"오답 · 내 답: "+v+" (엔터로 다음)";sb.textContent="다음";mark(ok);if(ok)setTimeout(next,700)};
+  setTimeout(function(){inp.focus()},30);
+ }
+}
+document.addEventListener("keydown",function(e){
+ if(!cur||e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+ if(mode==="mem"){if(e.key===" "){e.preventDefault();if(!locked)cur._show()}else if(locked&&e.key==="ArrowRight")cur._ok();else if(locked&&e.key==="ArrowLeft")cur._no()}
+ else if(mode==="mc"&&/^[1-4]$/.test(e.key))cur._pick(+e.key-1);
+});
+$("go").onclick=start;
+$("reset").onclick=function(){var b=this;if(b.dataset.c){ST={};sv("hsw_status_v1",ST);stat();b.textContent="기록 초기화";delete b.dataset.c}else{b.dataset.c=1;b.textContent="한 번 더 누르면 초기화";setTimeout(function(){b.textContent="기록 초기화";delete b.dataset.c},3000)}};
+stat();
+var e=el("div","card end");e.appendChild(el("div","big","단어카드 "+C.length+"장"));e.appendChild(el("div",null,"10회독 본문에서 형광펜 친 단어가 빈칸으로 나옵니다."));
+e.appendChild(el("div","note","암기: 카드 뒤집기 → 알아요/모르겠어요 · 객관식: 4지선다(1~4키) · 스펠: 직접 쓰기. 틀린 카드는 맨 뒤로 보내져 쌓이고, 맞힐 때까지 다시 나와요."));
+$("stage").appendChild(e);
+})();
+</script>
+<script>
+(function(){
+var DATA=window.__HSDATA,S=DATA.S,C=DATA.C;
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function norm(x){return String(x).replace(/[\s·.,()\-]/g,"").toLowerCase()}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var QTIME=30000,RTIME=3500,MAX=5,PFX="hs2battle-";
+
+$("tPrac").onclick=function(){$("tPrac").classList.add("on");$("tBat").classList.remove("on");$("practice").classList.remove("hid");$("battle").classList.add("hid")};
+$("tBat").onclick=function(){$("tBat").classList.add("on");$("tPrac").classList.remove("on");$("battle").classList.remove("hid");$("practice").classList.add("hid")};
+(function(){var h='<option value="">전체 단원</option>';S.forEach(function(s,i){h+='<option value="'+i+'">'+s[0].replace(/[<>&"]/g,"")+'</option>'});$("bSec").innerHTML=h})();
+$("nick").value=ls("hsb_nick")||"";
+function msg(t,ok){$("lobbyMsg").textContent=t;$("lobbyMsg").className="res "+(ok?"":"no")}
+function nick(){var n=$("nick").value.trim().slice(0,10);if(!n){msg("닉네임을 입력하세요.");return null}ls("hsb_nick",n);return n}
+
+var peer=null,isHost=false,myId=null,conns={},hostConn=null,ST=null,subN=0,tick=null,lastKey="";
+// ST(방장이 관리, 모두에게 전송): {players:[{id,name,score}], g:{qs,i,ph,t0,win,ans,id}}
+
+$("bNew").onclick=function(){var c="";for(var i=0;i<5;i++)c+="abcdefghjkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*31)];$("code").value=c;enter(true)};
+$("bJoin").onclick=function(){enter(false)};
+$("code").addEventListener("keydown",function(e){if(e.key==="Enter")enter(false)});
+
+function enter(asHost){
+ var n=nick();if(!n)return;var code=$("code").value.trim().toLowerCase();
+ if(!/^[a-z0-9]{2,8}$/.test(code)){msg("방 코드는 영문 소문자·숫자 2~8자예요.");return}
+ if(typeof Peer==="undefined"){msg("연결 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.");return}
+ msg("연결 중…",true);cleanup();
+ if(asHost){
+  peer=new Peer(PFX+code);
+  peer.on("open",function(id){isHost=true;myId=id;ST={players:[{id:id,name:n,score:0}],g:null};showRoom(code);broadcast();});
+  peer.on("connection",function(c){
+   c.on("data",function(d){hostRecv(c,d)});
+   c.on("close",function(){delete conns[c.peer];ST.players=ST.players.filter(function(p){return p.id!==c.peer});broadcast()});
+  });
+  peer.on("error",function(e){if(e.type==="unavailable-id")msg("이미 있는 방 코드예요. 「입장」으로 들어가거나 새로 만드세요.");else msg("연결 오류: "+e.type)});
+ }else{
+  peer=new Peer();
+  peer.on("open",function(id){myId=id;hostConn=peer.connect(PFX+code,{reliable:true});
+   hostConn.on("open",function(){hostConn.send({t:"hello",name:n})});
+   hostConn.on("data",function(d){if(d.t==="full"){msg("방이 가득 찼어요 (최대 5명).");cleanup();return}
+    if(d.t==="state"){if(!$("bLobby").classList.contains("hid"))showRoom(code);ST=d.st;render()}});
+   hostConn.on("close",function(){if(ST){showLobby();msg("방장이 나가서 방이 닫혔어요.")}});
+  });
+  peer.on("error",function(e){if(e.type==="peer-unavailable")msg("그 코드의 방이 없어요. 코드를 확인하세요.");else msg("연결 오류: "+e.type)});
+ }
+}
+function cleanup(){if(tick){clearInterval(tick);tick=null}try{peer&&peer.destroy()}catch(e){}peer=null;conns={};hostConn=null;ST=null;isHost=false;lastKey=""}
+function showRoom(code){$("rCode").textContent=code;$("bLobby").classList.add("hid");$("bRoom").classList.remove("hid");$("rConn").textContent="● 연결됨";msg("",true);
+ if(tick)clearInterval(tick);tick=setInterval(loop,400)}
+function showLobby(){cleanup();$("bRoom").classList.add("hid");$("bLobby").classList.remove("hid");$("bStage").textContent="";$("players").textContent=""}
+$("bLeave").onclick=function(){showLobby();msg("",true)};
+
+// ---- 방장 ----
+function broadcast(){if(!isHost)return;Object.keys(conns).forEach(function(k){try{conns[k].send({t:"state",st:ST})}catch(e){}});render()}
+function hostRecv(c,d){
+ if(d.t==="hello"){if(ST.players.length>=MAX){c.send({t:"full"});setTimeout(function(){c.close()},300);return}
+  conns[c.peer]=c;ST.players.push({id:c.peer,name:String(d.name||"참가자").slice(0,10),score:0});broadcast();return}
+ if(d.t==="sub")judge(c.peer,d);
+}
+function judge(pid,d){
+ var g=ST&&ST.g;if(!g||g.ph!=="q"||d.g!==g.id||d.i!==g.i)return;
+ var a=C[g.qs[g.i]][3];
+ if(norm(d.text)===norm(a)){g.win=pid;g.ph="r";g.ans=a;g.rt=Date.now();ST.players.forEach(function(p){if(p.id===pid)p.score++});broadcast()}
+}
+$("bStart").onclick=function(){
+ if(!isHost)return;var f=$("bSec").value,n=+$("bCnt").value;
+ var pool=C.map(function(c,i){return i}).filter(function(i){return f===""||C[i][0]==+f});var qs=shuffle(pool).slice(0,n);if(!qs.length)return;
+ ST.players.forEach(function(p){p.score=0});
+ ST.g={id:Math.random().toString(36).slice(2,8),qs:qs,i:0,ph:"q",t0:Date.now(),win:null,ans:null};broadcast();
+};
+function loop(){
+ if(isHost&&ST&&ST.g){var g=ST.g,now=Date.now();
+  if(g.ph==="q"&&now-g.t0>QTIME){g.ph="r";g.win=null;g.ans=C[g.qs[g.i]][3];g.rt=now;broadcast()}
+  else if(g.ph==="r"&&now-g.rt>RTIME){if(g.i+1>=g.qs.length)g.ph="e";else{g.i++;g.ph="q";g.t0=now;g.win=null;g.ans=null}broadcast()}}
+ // 타이머 막대: 받은 시점 기준
+ var tb=document.querySelector(".timerbar i");if(tb&&ST&&ST.g&&ST.g.ph==="q"){if(!ST._lt||ST._lk!==ST.g.i){ST._lt=Date.now();ST._lk=ST.g.i}
+  var left=Math.max(0,1-(Date.now()-ST._lt)/QTIME);tb.style.width=(left*100)+"%"}
 }
 
-let pub=defaultData(),draft=null,useDraft=true,sem=ls.get(SKEY)==='2'?2:1,brush=null,undo=[];
-try{const t=ls.get(DKEY);if(t)draft=normalize(JSON.parse(t))}catch(e){draft=null}
-const data=()=>(draft&&useDraft&&authed)?draft:pub;
-const saveDraft=()=>ls.set(DKEY,JSON.stringify(draft));
-
-function subjects(d,s){return[...EXTRA,...SUBJ[s],...(d.extraSubjects[s]||[])]}
-/* 학기 안에서 과목과 색을 일대일로 대응 */
-function color(d,s,name){let i=subjects(d,s).indexOf(name);if(i<0){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%997;i=PALETTE.length+h}
-  return i<PALETTE.length?PALETTE[i]:`hsl(${Math.round((i-PALETTE.length)*137.508)%360} 75% 82%)`}
-function grid(d,s,id){const g=d.timetable[s][id];return Array.isArray(g)?g:empty()}
-function filled(g,all){let n=0;g.forEach(r=>r.forEach(c=>{if(c&&(all||!EXTRA.includes(c)))n++}));return n}
-const byId=(d,id)=>d.students.find(s=>s.id===id);
-
-function tableHTML(d,s,g,paint){
-  const gg=$('#oGg').checked&&!paint;
-  let h=`<table class="tt${paint?' paint':''}"><thead><tr><th></th>${DAYS.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`;
-  for(let t=0;t<P;t++){h+=`<tr><td>${t+1}교시</td>`;for(let dd=0;dd<5;dd++){const c=g[dd][t];
-    h+=c?`<td class="c slot" data-d="${dd}" data-t="${t}" style="--c:${color(d,s,c)}">${esc(c)}</td>`:`<td class="slot" data-d="${dd}" data-t="${t}">${gg?'공강':''}</td>`}h+='</tr>'}
-  return h+'</tbody></table>';
+// ---- 화면 ----
+function nameOf(id){var p=(ST.players||[]).filter(function(x){return x.id===id})[0];return p?p.name:"나간 사람"}
+function render(){
+ if(!ST)return;var g=ST.g;
+ var pl=$("players");pl.textContent="";
+ ST.players.forEach(function(p,i){var t=el("div","ptag"+(p.id===myId?" me":"")+(g&&g.ph==="r"&&g.win===p.id?" win":""));
+  t.appendChild(el("span",null,(i===0?"👑 ":"")+p.name+(p.id===myId?" (나)":"")));t.appendChild(el("b",null,p.score+"점"));pl.appendChild(t)});
+ $("hostCtl").classList.toggle("hid",!(isHost&&(!g||g.ph==="e")));
+ var key=g?(g.id+"|"+g.i+"|"+g.ph+"|"+g.win):"none|"+ST.players.length;if(key===lastKey)return;lastKey=key;
+ var st=$("bStage");st.textContent="";
+ if(!g){var w=el("div","card end");w.appendChild(el("div","big",isHost?"친구가 모이면 「시작」을 누르세요":"방장이 시작하기를 기다리는 중…"));
+  w.appendChild(el("div","note","같은 링크를 열고 방 코드만 입력하면 들어올 수 있어요 (최대 5명)."));st.appendChild(w);return}
+ if(g.ph==="e"){var e2=el("div","card end");e2.appendChild(el("div","big","대결 끝!"));
+  ST.players.slice().sort(function(a,b){return b.score-a.score}).forEach(function(p,i){e2.appendChild(el("div",null,(["🥇 ","🥈 ","🥉 "][i]||(i+1)+". ")+p.name+" — "+p.score+"점"))});
+  if(isHost)e2.appendChild(el("div","note","위에서 단원·문제 수를 고르고 다시 시작할 수 있어요."));st.appendChild(e2);return}
+ var c=C[g.qs[g.i]];
+ var box=el("div","card"),m=el("div","meta");m.appendChild(el("span",null,"문제 "+(g.i+1)+" / "+g.qs.length));m.appendChild(el("span",null,S[c[0]][0]));box.appendChild(m);
+ var q=el("div","q");if(c[1])q.appendChild(el("div","ctx",c[1]));q.appendChild(document.createTextNode(c[2]));
+ q.appendChild(el("span","blank"+(g.ph==="r"?" show":""),g.ph==="r"?g.ans:c[3]));q.appendChild(document.createTextNode(c[4]));box.appendChild(q);
+ if(g.ph==="q"){var tb=el("div","timerbar");tb.appendChild(el("i"));box.appendChild(tb)}
+ st.appendChild(box);
+ if(g.ph==="q"){
+  var f=el("form","spell"),inp=el("input");inp.placeholder="정답 입력 후 엔터";inp.autocomplete="off";var sb=el("button",null,"제출");sb.type="submit";f.appendChild(inp);f.appendChild(sb);
+  var res=el("div","res");st.appendChild(f);st.appendChild(res);
+  f.onsubmit=function(ev){ev.preventDefault();var v=inp.value.trim();if(!v)return;subN++;var d={t:"sub",g:g.id,i:g.i,n:subN,text:v.slice(0,40)};
+   if(isHost)judge(myId,d);else if(hostConn)hostConn.send(d);
+   if(norm(v)===norm(c[3])){res.className="res ok";res.textContent="정답! 판정 중…";inp.disabled=true}else{res.className="res no";res.textContent="오답! 다시 입력하세요";inp.select()}};
+  setTimeout(function(){inp.focus()},30);
+ }else{st.appendChild(el("div","res "+(g.win?"ok":"no"),g.win?("🎉 "+nameOf(g.win)+(g.win===myId?" (나)":"")+" 정답! +1점"):"시간 초과 — 아무도 못 맞혔어요"))}
 }
-function bannerHTML(){return draft&&authed?`<div class="note">${useDraft?'이 브라우저에 저장된 <b>편집본</b>을 보고 있어요.':'공개된 data.json을 보고 있어요.'}<button class="btn-flat" data-tog>${useDraft?'공개본 보기':'편집본 보기'}</button></div>`:''}
-
-/* ---------- 보기 ---------- */
-function renderPick(){
-  const d=data(),q=$('#q').value.trim();
-  const list=d.students.filter(s=>!q||s.name.includes(q));
-  const done=d.students.filter(s=>filled(grid(d,sem,s.id))).length;
-  $('#pickInfo').textContent=`${sem}학기 · ${d.students.length}명 중 ${done}명 시간표 입력됨 (점선은 아직 미입력)`;
-  $('#names').innerHTML=list.map(s=>`<a href="#${esc(s.id)}" class="chip${filled(grid(d,sem,s.id))?'':' empty'}">${esc(s.name)}</a>`).join('')||'<span class="note" style="background:none;padding:0">찾는 이름이 없어요.</span>';
-  $('#banner').innerHTML=bannerHTML();
-}
-function renderView(id){
-  const d=data(),st=byId(d,id);if(!st){location.hash='';return}
-  const g=grid(d,sem,id);
-  document.body.classList.toggle('mono',!$('#oColor').checked);
-  $('#vName').textContent=st.name;
-  const n=filled(g,true);$('#vInfo').textContent=n?`${n}시간`:'미입력';
-  $('#vTable').innerHTML=tableHTML(d,sem,g,false);
-  $('#banner2').innerHTML=bannerHTML();
-  const q=$('#ovQ').value.trim(),rows=[];
-  for(const o of d.students){if(o.id===id||(q&&!o.name.includes(q)))continue;const og=grid(d,sem,o.id),m={};let c=0;
-    for(let a=0;a<5;a++)for(let t=0;t<P;t++){const x=g[a][t];if(x&&!EXTRA.includes(x)&&x===og[a][t]){c++;m[x]=(m[x]||0)+1}}
-    if(c)rows.push({o,c,m:Object.keys(m)})}
-  rows.sort((a,b)=>b.c-a.c||a.o.name.localeCompare(b.o.name,'ko'));
-  const mag=Math.max(0,...rows.map(r=>r.m.length));
-  $('#ovBox').innerHTML=rows.length?`<div class="ovbox"><table class="ov"><thead><tr><th>이름</th><th>시간</th>${Array.from({length:mag},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td><a class="nameLink" href="#${esc(r.o.id)}">${esc(r.o.name)}</a></td><td>${r.c}시간</td>${r.m.map(k=>`<td class="c" style="--c:${color(d,sem,k)}">${esc(k)}</td>`).join('')}${'<td></td>'.repeat(mag-r.m.length)}</tr>`).join('')}</tbody></table></div>`:'<p class="note" style="background:none;padding:0">같은 시간에 같은 수업을 듣는 친구가 아직 없어요. (창체·동아리·SA는 모두 함께라 빼고 셌어요)</p>';
-}
-
-/* ---------- 편집 ---------- */
-let eId=null;
-function ensureDraft(){if(!draft){draft=clone(pub);saveDraft()}useDraft=true}
-function pushUndo(){undo.push(JSON.stringify(draft));if(undo.length>60)undo.shift()}
-function emsg(t,el='#eMsg'){$(el).textContent=t}
-function renderEdit(){
-  ensureDraft();const d=draft;document.body.classList.remove('mono');
-  if(!eId||!byId(d,eId))eId=d.students[0]?.id;
-  const opts=d.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${filled(grid(d,sem,s.id))?'':' · 미입력'}</option>`).join('');
-  $('#eSel').innerHTML=opts;$('#eSel').value=eId;$('#eCopyFrom').innerHTML=opts;
-  const st=byId(d,eId);$('#eName').value=st?st.name:'';
-  const subs=subjects(d,sem);if(brush!==''&&!subs.includes(brush))brush=subs[EXTRA.length];
-  $('#pal').innerHTML=`<button class="eraser" data-s="" aria-pressed="${brush===''}">지우개</button>`+subs.map(s=>`<button data-s="${esc(s)}" style="--c:${color(d,sem,s)}" aria-pressed="${brush===s}">${esc(s)}</button>`).join('');
-  $('#eTable').innerHTML=eId?tableHTML(d,sem,grid(d,sem,eId),true):'<p class="note">학생이 없어요.</p>';
-  const done=d.students.filter(s=>filled(grid(d,sem,s.id))).length;
-  $('#eProg').textContent=`${sem}학기: ${d.students.length}명 중 ${done}명 입력됨`;
-}
-function paintCell(td){
-  if(!td||!td.classList.contains('slot'))return;
-  const a=+td.dataset.d,t=+td.dataset.t,ids=$('#eAll').checked?draft.students.map(s=>s.id):[eId];
-  for(const id of ids){const g=clone(grid(draft,sem,id));g[a][t]=brush||'';draft.timetable[sem][id]=g}
-  td.className='slot'+(brush?' c':'');td.textContent=brush||'';if(brush)td.style.setProperty('--c',color(draft,sem,brush));else td.style.removeProperty('--c');
-}
-let painting=false,last=null;
-$('#eTable').addEventListener('pointerdown',e=>{const td=e.target.closest('td.slot');if(!td)return;e.preventDefault();pushUndo();painting=true;last=td;paintCell(td)});
-$('#eTable').addEventListener('pointermove',e=>{if(!painting)return;const td=document.elementFromPoint(e.clientX,e.clientY)?.closest('#eTable td.slot');if(td&&td!==last){last=td;paintCell(td)}});
-const endPaint=()=>{if(painting){painting=false;saveDraft();renderEdit()}};
-window.addEventListener('pointerup',endPaint);window.addEventListener('pointercancel',endPaint);
-$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brush=b.dataset.s;renderEdit()});
-$('#addSubj').onclick=()=>{const v=$('#newSubj').value.trim();if(!v)return;ensureDraft();if(!subjects(draft,sem).includes(v)){pushUndo();draft.extraSubjects[sem].push(v);saveDraft()}brush=v;$('#newSubj').value='';renderEdit()};
-$('#newSubj').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addSubj').click()});
-$('#eSel').onchange=e=>{eId=e.target.value;renderEdit()};
-const step=k=>{const i=draft.students.findIndex(s=>s.id===eId),n=draft.students[i+k];if(n){eId=n.id;renderEdit()}};
-$('#ePrev').onclick=()=>step(-1);$('#eNext').onclick=()=>step(1);
-$('#eUndo').onclick=()=>{const t=undo.pop();if(!t){emsg('되돌릴 내용이 없어요.');return}draft=JSON.parse(t);saveDraft();renderEdit();emsg('한 단계 되돌렸어요.')};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&location.hash==='#edit'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#eUndo').click()}});
-$('#eCopy').onclick=()=>{const f=$('#eCopyFrom').value;if(f===eId){emsg('같은 학생이에요.');return}pushUndo();draft.timetable[sem][eId]=clone(grid(draft,sem,f));saveDraft();renderEdit();emsg(`${byId(draft,f).name}의 ${sem}학기 시간표를 복사했어요.`)};
-$('#eRename').onclick=()=>{const v=$('#eName').value.trim();if(!v)return;pushUndo();byId(draft,eId).name=v;saveDraft();renderEdit();emsg('이름을 바꿨어요.')};
-$('#eAdd').onclick=()=>{const v=$('#eAddName').value.trim();if(!v)return;pushUndo();let k=draft.students.length+1,id;do{id='s'+String(k++).padStart(2,'0')}while(byId(draft,id));draft.students.push({id,name:v});saveDraft();eId=id;$('#eAddName').value='';renderEdit();emsg(`${v} 학생을 추가했어요.`)};
-let delArm=0;
-$('#eDel').onclick=()=>{const st=byId(draft,eId);if(!st)return;if(Date.now()-delArm>4000){delArm=Date.now();$('#eDel').textContent=`정말 '${st.name}' 삭제? 한 번 더`;setTimeout(()=>{$('#eDel').textContent='이 학생 삭제'},4000);return}
-  pushUndo();draft.students=draft.students.filter(s=>s.id!==eId);delete draft.timetable[1][eId];delete draft.timetable[2][eId];saveDraft();eId=null;delArm=0;$('#eDel').textContent='이 학생 삭제';renderEdit();emsg(`${st.name} 학생을 삭제했어요. 되돌리기로 살릴 수 있어요.`)};
-const exportText=()=>JSON.stringify(draft,null,1);
-$('#eDown').onclick=()=>{try{const u=URL.createObjectURL(new Blob([exportText()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='data.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);emsg('data.json 저장을 시작했어요. 받아지지 않으면 내용 복사를 쓰세요.','#eMsg2')}catch(e){emsg('저장이 막혀 있어요. 내용 복사를 쓰세요.','#eMsg2')}};
-$('#eCopyJson').onclick=async()=>{try{await navigator.clipboard.writeText(exportText());emsg('복사했어요. data.json 파일에 붙여 넣으세요.','#eMsg2')}catch(e){$('#ePaste').value=exportText();$('#ePaste').select();emsg('자동 복사가 막혀 아래 칸에 내용을 넣어 두었어요. 직접 복사하세요.','#eMsg2')}};
-const importText=t=>{try{const d=normalize(JSON.parse(t));if(draft)pushUndo();draft=d;saveDraft();eId=null;renderEdit();emsg(`가져왔어요: 학생 ${d.students.length}명`,'#eMsg2')}catch(e){emsg('data.json 형식이 아니에요.','#eMsg2')}};
-$('#eFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''};
-$('#eApply').onclick=()=>{const t=$('#ePaste').value.trim();if(t)importText(t)};
-let disArm=0;
-$('#eDiscard').onclick=()=>{if(Date.now()-disArm>4000){disArm=Date.now();$('#eDiscard').textContent='정말 버릴까요? 한 번 더';setTimeout(()=>{$('#eDiscard').textContent='편집본 버리기'},4000);return}
-  ls.del(DKEY);draft=null;undo=[];disArm=0;$('#eDiscard').textContent='편집본 버리기';renderEdit();emsg('편집본을 버리고 공개본으로 다시 시작했어요.','#eMsg2')};
-
-/* ---------- 로그인 (비밀번호 원문은 저장하지 않고 PBKDF2 해시만 비교) ---------- */
-const ADMIN={id:'seoluke0116',hash:'a63d593ebeca37fdffdbc1eff26e5c5213430e350222e4efbb6d837a14177869',salt:'|iasa2-timetable',iter:200000};
-const AKEY='iasa2.admin';
-const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
-let authed=ss.get(AKEY)===ADMIN.hash;
-async function pbkdf2(pw,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:ADMIN.iter},key,256);
-  return[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
-$('#lForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lId').value.trim(),pw=$('#lPw').value;$('#lMsg').textContent='';
-  if(!window.crypto||!crypto.subtle){$('#lMsg').textContent='이 주소에서는 로그인할 수 없어요. https 주소로 접속하세요.';return}
-  const h=id===ADMIN.id?await pbkdf2(pw,id+ADMIN.salt):'';
-  if(h===ADMIN.hash){authed=true;ss.set(AKEY,h);$('#lPw').value='';route()}else{$('#lMsg').textContent='아이디 또는 비밀번호가 맞지 않아요.';$('#lPw').value=''}});
-$('#logout').onclick=()=>{authed=false;ss.del(AKEY);location.hash=''};
-
-/* ---------- 공통 ---------- */
-function setSem(s){sem=s;ls.set(SKEY,String(s));document.querySelectorAll('.semSw').forEach(c=>c.checked=s===2);route()}
-document.querySelectorAll('.semSw').forEach(c=>c.addEventListener('change',e=>setSem(e.target.checked?2:1)));
-$('#q').addEventListener('input',renderPick);
-$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=$('#names a');if(a)location.hash=a.getAttribute('href').slice(1)}});
-$('#ovQ').addEventListener('input',()=>renderView(location.hash.slice(1)));
-$('#oGg').onchange=()=>route();$('#oColor').onchange=()=>route();
-$('#back').onclick=()=>{location.hash=''};
-$('#print').onclick=()=>{try{window.print()}catch(e){}};
-document.addEventListener('click',e=>{if(e.target.closest('[data-tog]')){useDraft=!useDraft;route()}});
-function route(){
-  const h=location.hash.slice(1),ed=h==='edit'&&authed,lg=h==='edit'&&!authed;
-  $('#vPick').classList.toggle('hide',!!h);$('#vView').classList.toggle('hide',!h||h==='edit');$('#vEdit').classList.toggle('hide',!ed);$('#vLogin').classList.toggle('hide',!lg);
-  document.querySelectorAll('.adminLink').forEach(a=>a.textContent=authed?'관리자 편집':'관리자 로그인');
-  if(lg){document.body.classList.remove('mono');setTimeout(()=>$('#lId').focus(),50)}else if(ed)renderEdit();else if(h)renderView(h);else{document.body.classList.remove('mono');renderPick()}
-}
-window.addEventListener('hashchange',()=>{$('#ovQ').value='';route();window.scrollTo(0,0)});
-setSem(sem);
-fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){pub=normalize(j);route()}}).catch(()=>{});
-}
+})();
 </script>
 </body>
 </html>
